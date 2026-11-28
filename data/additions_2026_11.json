@@ -1,0 +1,883 @@
+{
+  "patches": [
+    {
+      "match_name": "STORM",
+      "updated_in": "2026-11",
+      "clear_weights": true,
+      "note": "위키피디아 수준의 리서치 초안을 작성하는 LLM 파이프라인으로, 별도 가중치 없이 외부·로컬 LLM을 연결해 실행한다. (9월판에서 기후 모델 Stormer의 5.6 GB 가중치가 잘못 연결됐던 오류를 바로잡았다.)"
+    },
+    {
+      "match_name": "ClimaX",
+      "note": "HF tungnd/climax(MIT)에 vits(99 MB)·vitb(375 MB)·vitl(1.3 GB) 체크포인트가 공개돼 있다."
+    },
+    {
+      "match_name": "FourCastNet 3",
+      "ref": "https://arxiv.org/abs/2507.12144",
+      "note": "HF nvidia/fourcastnet3(Apache-2.0)에 공식 가중치와 파라미터 수가 공개돼 있다."
+    },
+    {
+      "match_name": "Stormer",
+      "ref": "https://arxiv.org/abs/2312.03876",
+      "note": "HF tungnd/stormer(MIT)에 1.40625도 해상도 체크포인트 2종이 공개돼 있다."
+    },
+    {
+      "match_name": "Cosmos-Predict2.5",
+      "note": "코드는 Apache-2.0이며 HF에 2B·14B 모델이 공개돼 있다. 후속 세대인 Cosmos 3(4B·16B·64B)는 별도 줄에 수록했다."
+    },
+    {
+      "match_name": "Neural Jacobian Fields (NJF)",
+      "note": "저장소에 표준 라이선스 파일이 명시되지 않아 사용 전 확인이 필요하다. 체크포인트는 Google Drive로 배포된다."
+    },
+    {
+      "match_name": "BEHAVIOR-1K",
+      "note": "저장소 라이선스가 별도 표기되어 있어 사용 전 확인이 필요하다."
+    },
+    {
+      "match_name": "TabPFN",
+      "new_name": "TabPFN (v2 · v3.5)",
+      "updated_in": "2026-11",
+      "is_new": true,
+      "use": "엑셀 같은 표 데이터로 분류·회귀를 추가 학습 없이 몇 초 만에 예측한다(Nature 2025). 2026년 v3·v3.5로 확장되며 시계열 예측(TabPFN-TS)까지 지원한다",
+      "prepend_variants": [
+        { "id": "Prior-Labs/tabpfn_3_5", "url": "https://huggingface.co/Prior-Labs/tabpfn_3_5" },
+        { "id": "Prior-Labs/tabpfn_3", "url": "https://huggingface.co/Prior-Labs/tabpfn_3" }
+      ]
+    },
+    {
+      "match_name": "Toto",
+      "new_name": "Toto (1.0 · 2.0)",
+      "updated_in": "2026-11",
+      "is_new": true,
+      "use": "서버·앱 모니터링 지표(관측성 데이터) 예측에 특화된 시계열 모델. 2026년 25억 파라미터급 Toto 2.0 체크포인트가 추가됐다",
+      "prepend_variants": [
+        { "id": "Datadog/Toto-2.0-2.5B-FT", "url": "https://huggingface.co/Datadog/Toto-2.0-2.5B-FT" }
+      ]
+    },
+    {
+      "match_name": "AIFS (Anemoi)",
+      "updated_in": "2026-11",
+      "is_new": true,
+      "use": "유럽중기예보센터(ECMWF)가 실무 예보에 투입한 오픈소스 AI 수치예보 시스템. 2026년 결정론·앙상블 AIFS 2.0 가중치를 공개했다",
+      "prepend_variants": [
+        { "id": "ecmwf/aifs-single-2.0", "url": "https://huggingface.co/ecmwf/aifs-single-2.0" },
+        { "id": "ecmwf/aifs-ens-2.0", "url": "https://huggingface.co/ecmwf/aifs-ens-2.0" }
+      ]
+    },
+    {
+      "match_name": "LFM2",
+      "new_name": "LFM2 / LFM3",
+      "updated_in": "2026-11",
+      "is_new": true,
+      "use": "MIT CSAIL 스핀오프 Liquid AI가 온디바이스·로컬 에이전트용으로 만든 액체 신경망 계열 모델. 2026년 10월 LFM3(텍스트·오디오·옴니) 세대를 공개했다",
+      "prepend_variants": [
+        { "id": "LiquidAI/LFM3-1.7B", "url": "https://huggingface.co/LiquidAI/LFM3-1.7B" },
+        { "id": "LiquidAI/LFM3-Omni-2B", "url": "https://huggingface.co/LiquidAI/LFM3-Omni-2B" }
+      ]
+    },
+    {
+      "match_name": "Apertus",
+      "new_name": "Apertus (v1 · v1.5)",
+      "updated_in": "2026-11",
+      "is_new": true,
+      "use": "스위스 EPFL·ETH 취리히·CSCS가 학습 데이터와 코드를 투명하게 공개한 다국어 오픈 LLM. 2026년 9월 Apertus v1.5(8B·70B)가 공개됐다",
+      "prepend_variants": [
+        { "id": "swiss-ai/Apertus-v1.5-8B-base", "url": "https://huggingface.co/swiss-ai/Apertus-v1.5-8B-base" },
+        { "id": "swiss-ai/Apertus-v1.5-70B-base", "url": "https://huggingface.co/swiss-ai/Apertus-v1.5-70B-base" }
+      ]
+    },
+    {
+      "match_name": "OlmoEarth v1 (Nano/Tiny/Base/Large)",
+      "new_name": "OlmoEarth (v1 · v1.2)",
+      "updated_in": "2026-11",
+      "prepend_variants": [
+        { "id": "allenai/OlmoEarth-v1_2-FT-LFMC-Base", "url": "https://huggingface.co/allenai/OlmoEarth-v1_2-FT-LFMC-Base" }
+      ]
+    },
+    {
+      "match_name": "MolmoAct2",
+      "updated_in": "2026-11",
+      "append_variants": [
+        { "id": "lerobot/MolmoAct2-LeRobot", "url": "https://huggingface.co/lerobot/MolmoAct2-LeRobot" }
+      ]
+    },
+    {
+      "match_name": "AgentSociety",
+      "updated_in": "2026-11",
+      "note": "Ray 기반 대규모 분산 런타임으로 확장된 AgentSociety 2까지 같은 저장소에서 지속 갱신되고 있다."
+    },
+    {
+      "match_name": "Open-Oasis",
+      "note": "HF 저장소는 동의 후 내려받는 신청제(gated)다. safetensors 두 파일(oasis500m 2.4 GB, vit-l-20 0.9 GB) 기준 3.4 GB이며, 2026-11 기준 etched-ai/open-oasis GitHub 저장소는 접근 불가(404) 상태다."
+    }
+  ],
+  "additions": [
+    {
+      "name": "Timestral",
+      "category": "시계열·표 데이터 예측",
+      "org": "Mistral AI",
+      "org_type": "기업 연구소",
+      "use": "예측 구간을 분리해 계산하는 DHF 구조와 외부 공변량을 기본 지원하는 확률적 시계열 파운데이션 모델(5M~209M). 2026년 10월 공개 직후 GIFT-Eval 상위권에 올랐다",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-10",
+      "note": "코드는 Apache-2.0이며 5M·28M·123M·209M 네 가지 크기로 배포된다.",
+      "ref": null,
+      "gh": { "full_name": "mistralai/timestral", "url": "https://github.com/mistralai/timestral" },
+      "variants": [
+        { "id": "mistralai/Timestral-209M", "url": "https://huggingface.co/mistralai/Timestral-209M" },
+        { "id": "mistralai/Timestral-123M", "url": "https://huggingface.co/mistralai/Timestral-123M" },
+        { "id": "mistralai/Timestral-28M", "url": "https://huggingface.co/mistralai/Timestral-28M" },
+        { "id": "mistralai/Timestral-5M", "url": "https://huggingface.co/mistralai/Timestral-5M" }
+      ]
+    },
+    {
+      "name": "Granite PatchTST-FM-r2",
+      "category": "시계열·표 데이터 예측",
+      "org": "IBM Research",
+      "org_type": "기업 연구소",
+      "use": "PatchTST 구조를 대규모 파운데이션 모델(3.8억)로 확장한 IBM의 제로샷 시계열 예측·결측치 보간 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-09",
+      "note": "OpenMDW-1.0 라이선스. TTM과 같은 granite-tsfm 저장소에서 추론 코드를 제공한다.",
+      "ref": null,
+      "gh": { "full_name": "ibm-granite/granite-tsfm", "url": "https://github.com/ibm-granite/granite-tsfm" },
+      "variants": [
+        { "id": "ibm-granite/granite-timeseries-patchtst-fm-r2", "url": "https://huggingface.co/ibm-granite/granite-timeseries-patchtst-fm-r2" }
+      ]
+    },
+    {
+      "name": "Timer-S1",
+      "category": "시계열·표 데이터 예측",
+      "org": "Tsinghua University (THUML)",
+      "org_type": "대학",
+      "use": "총 83억 파라미터 중 토큰당 7.5억만 활성화하는 MoE 구조로 최대 11,520 스텝의 긴 시계열을 제로샷 예측하는 대형 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-05",
+      "note": "Apache-2.0 라이선스.",
+      "ref": null,
+      "gh": null,
+      "variants": [
+        { "id": "thuml/Timer-S1", "url": "https://huggingface.co/thuml/Timer-S1" }
+      ]
+    },
+    {
+      "name": "TabICL",
+      "category": "시계열·표 데이터 예측",
+      "org": "INRIA (Soda 팀)",
+      "org_type": "공공·비영리 연구소",
+      "use": "열→행 이중 어텐션으로 최대 50만 행 규모의 대용량 표 데이터까지 별도 학습 없이 한 번에 분류·회귀하는 인컨텍스트 표 파운데이션 모델",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-02",
+      "note": "TabPFN의 행 수 제약을 크게 넓혀 대용량 표에서 그래디언트 부스팅(CatBoost 등)과 경쟁한다.",
+      "ref": null,
+      "gh": { "full_name": "soda-inria/tabicl", "url": "https://github.com/soda-inria/tabicl" },
+      "variants": [
+        { "id": "jingang/TabICL-clf", "url": "https://huggingface.co/jingang/TabICL-clf" },
+        { "id": "jingang/TabICL", "url": "https://huggingface.co/jingang/TabICL" }
+      ]
+    },
+    {
+      "name": "FinRobot",
+      "category": "금융·경제 예측",
+      "org": "AI4Finance Foundation (Columbia University 출신)",
+      "org_type": "공공·비영리 연구소",
+      "use": "재무제표 분석·기업 리포트 작성·시장 예측을 여러 금융 특화 AI 에이전트가 분업해 처리하는 오픈소스 금융 에이전트 플랫폼",
+      "is_mit": false,
+      "featured": true,
+      "is_new": false,
+      "added_in": "2026-11",
+      "released": null,
+      "note": "Apache-2.0 라이선스. 별도 가중치 없이 외부·오픈 LLM과 금융 데이터 도구를 결합한다.",
+      "ref": null,
+      "gh": { "full_name": "AI4Finance-Foundation/FinRobot", "url": "https://github.com/AI4Finance-Foundation/FinRobot" },
+      "variants": []
+    },
+    {
+      "name": "FinRL-DeepSeek",
+      "category": "금융·경제 예측",
+      "org": "AI4Finance Foundation · Columbia University",
+      "org_type": "대학",
+      "use": "금융 뉴스에서 뽑은 LLM 리스크 신호를 강화학습 매매 에이전트(FinRL)에 결합한 위험 민감형 주식 매매 프레임워크",
+      "is_mit": false,
+      "featured": false,
+      "is_new": false,
+      "added_in": "2026-11",
+      "released": "2025-02",
+      "note": "논문 arXiv:2502.07393 공식 코드.",
+      "ref": "https://arxiv.org/abs/2502.07393",
+      "gh": { "full_name": "AI4Finance-Foundation/FinRL_DeepSeek", "url": "https://github.com/AI4Finance-Foundation/FinRL_DeepSeek" },
+      "variants": []
+    },
+    {
+      "name": "ACE2.5-ERA5",
+      "category": "날씨·기후·환경",
+      "org": "Allen Institute for AI (Ai2)",
+      "org_type": "공공·비영리 연구소",
+      "use": "며칠 날씨부터 수세기 기후 변동성까지 안정적으로 모사하는 Ai2 대기 에뮬레이터의 2026년 11월 최신 세대(ERA5 재분석 자료 기반)",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "Apache-2.0 라이선스. ACE2와 같은 ai2cm/ace 코드베이스에서 구동한다.",
+      "ref": null,
+      "gh": { "full_name": "ai2cm/ace", "url": "https://github.com/ai2cm/ace" },
+      "variants": [
+        { "id": "allenai/ACE2.5-ERA5", "url": "https://huggingface.co/allenai/ACE2.5-ERA5" }
+      ]
+    },
+    {
+      "name": "Earth-2 Atlas",
+      "category": "날씨·기후·환경",
+      "org": "NVIDIA",
+      "org_type": "기업 연구소",
+      "use": "0.25도 전 지구 격자에서 여러 확률적 중기 날씨 앙상블을 생성하는 잠재 확산(DiT) 기상 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-01",
+      "note": "Earth2Studio를 통해 추론하며 NVIDIA 오픈 모델 라이선스를 따른다.",
+      "ref": null,
+      "gh": { "full_name": "NVIDIA/earth2studio", "url": "https://github.com/NVIDIA/earth2studio" },
+      "variants": [
+        { "id": "nvidia/atlas-era5", "url": "https://huggingface.co/nvidia/atlas-era5" }
+      ]
+    },
+    {
+      "name": "HealDA v2",
+      "category": "날씨·기후·환경",
+      "org": "NVIDIA Research",
+      "org_type": "기업 연구소",
+      "use": "48시간 위성·지상 관측 자료를 104채널 전 지구 대기 초기장으로 직접 변환하는 머신러닝 자료동화(Data Assimilation) 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-09",
+      "note": "코드는 Apache-2.0, v2 가중치는 OpenMDW-1.1 라이선스.",
+      "ref": "https://arxiv.org/abs/2601.17636",
+      "gh": { "full_name": "NVlabs/HealDA", "url": "https://github.com/NVlabs/HealDA" },
+      "variants": [
+        { "id": "nvidia/healda-v2", "url": "https://huggingface.co/nvidia/healda-v2" },
+        { "id": "nvidia/healda", "url": "https://huggingface.co/nvidia/healda" }
+      ]
+    },
+    {
+      "name": "StormScope (Earth-2)",
+      "category": "날씨·기후·환경",
+      "org": "NVIDIA",
+      "org_type": "기업 연구소",
+      "use": "정지궤도 기상위성(GOES) 영상으로 폭풍 전개와 지표 일사량(GHI)을 고해상도로 단기 예보(나우캐스팅)하는 생성형 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-07",
+      "note": "OpenMDW-1.1 라이선스. Earth2Studio 파이프라인에 연동된다.",
+      "ref": null,
+      "gh": { "full_name": "NVIDIA/earth2studio", "url": "https://github.com/NVIDIA/earth2studio" },
+      "variants": [
+        { "id": "nvidia/stormscope-NSRDB", "url": "https://huggingface.co/nvidia/stormscope-NSRDB" }
+      ]
+    },
+    {
+      "name": "Merlin",
+      "category": "건강·의료 예측",
+      "org": "Stanford University (MIMI Lab)",
+      "org_type": "대학",
+      "use": "복부 3D CT 영상과 전자의무기록(EHR)·판독문을 함께 학습해 5년 질환 발병 위험 예측과 영상 판독을 수행하는 3D 의료 비전-언어 모델",
+      "is_mit": false,
+      "featured": true,
+      "is_new": false,
+      "added_in": "2026-11",
+      "released": null,
+      "note": "코드와 가중치 모두 MIT 라이선스.",
+      "ref": null,
+      "gh": { "full_name": "StanfordMIMI/Merlin", "url": "https://github.com/StanfordMIMI/Merlin" },
+      "variants": [
+        { "id": "stanfordmimi/Merlin", "url": "https://huggingface.co/stanfordmimi/Merlin" }
+      ]
+    },
+    {
+      "name": "MedGemma",
+      "category": "건강·의료 예측",
+      "org": "Google Research · Health AI",
+      "org_type": "기업 연구소",
+      "use": "흉부 X선·피부·안과·병리 영상과 임상 텍스트를 함께 이해하는 구글의 오픈 의료 멀티모달 파운데이션 모델(4B·27B)",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-01",
+      "note": "Health AI Developer Foundations 라이선스(HF 신청제). 2026년 1.5세대 4B 모델이 추가됐다.",
+      "ref": null,
+      "gh": { "full_name": "Google-Health/medgemma", "url": "https://github.com/Google-Health/medgemma" },
+      "variants": [
+        { "id": "google/medgemma-1.5-4b-it", "url": "https://huggingface.co/google/medgemma-1.5-4b-it" },
+        { "id": "google/medgemma-27b-text-it", "url": "https://huggingface.co/google/medgemma-27b-text-it" },
+        { "id": "google/medgemma-4b-it", "url": "https://huggingface.co/google/medgemma-4b-it" }
+      ]
+    },
+    {
+      "name": "LingSante-3.1-flash",
+      "category": "건강·의료 예측",
+      "org": "InclusionAI (Ant Group Research)",
+      "org_type": "기업 연구소",
+      "use": "복합 임상 추론과 근거 기반 장기 의료 문헌 분석에 맞춘 100만 토큰 컨텍스트 오픈 의료 MoE 모델(MXFP4 양자화판)",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "MIT 라이선스. 2026년 11월 공개.",
+      "ref": null,
+      "gh": null,
+      "variants": [
+        { "id": "inclusionAI/LingSante-3.1-flash-MXFP4", "url": "https://huggingface.co/inclusionAI/LingSante-3.1-flash-MXFP4" }
+      ]
+    },
+    {
+      "name": "LingSante-Pulse",
+      "category": "건강·의료 예측",
+      "org": "InclusionAI (Ant Group Research)",
+      "org_type": "기업 연구소",
+      "use": "심전도·맥파 등 생체 시계열 신호를 표현 벡터로 인코딩하는 초경량(1,671만 파라미터) 생체신호 파운데이션 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "MIT 라이선스. 2026년 11월 공개.",
+      "ref": null,
+      "gh": null,
+      "variants": [
+        { "id": "inclusionAI/LingSante-Pulse-1.0", "url": "https://huggingface.co/inclusionAI/LingSante-Pulse-1.0" }
+      ]
+    },
+    {
+      "name": "OmniSapiens (Human Behavior Atlas)",
+      "category": "인간 행동·사회 시뮬레이션",
+      "org": "MIT Multisensory Intelligence Group",
+      "org_type": "대학",
+      "use": "텍스트·음성·영상 10만 건 이상으로 인간의 감정·인지·사회적 상호작용을 통합 평가하고 모델링하는 MIT 행동 벤치마크·프레임워크",
+      "is_mit": true,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-02",
+      "note": "저장소에 별도 라이선스 파일이 없어 사용 전 확인이 필요하다.",
+      "ref": null,
+      "gh": { "full_name": "MIT-MI/human_behavior_atlas", "url": "https://github.com/MIT-MI/human_behavior_atlas" },
+      "variants": []
+    },
+    {
+      "name": "UserLM-2.0",
+      "category": "인간 행동·사회 시뮬레이션",
+      "org": "Microsoft Research",
+      "org_type": "기업 연구소",
+      "use": "AI 비서가 아니라 '사람 사용자' 역할을 자연스럽게 연기하도록 학습한 80억 파라미터 대화 시뮬레이터. 멀티턴 AI 평가와 강화학습 환경에 쓴다",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-10",
+      "note": "MIT 라이선스. 2026년 10월 공개.",
+      "ref": null,
+      "gh": null,
+      "variants": [
+        { "id": "microsoft/UserLM-2.0", "url": "https://huggingface.co/microsoft/UserLM-2.0" }
+      ]
+    },
+    {
+      "name": "OpenFold 3",
+      "category": "생명과학(단백질·DNA·세포)",
+      "org": "Columbia University (AlQuraishi Lab) · OpenFold 컨소시엄",
+      "org_type": "대학",
+      "use": "AlphaFold 3의 단백질·DNA·RNA·저분자 복합체 구조 예측 능력을 상업 이용 가능한 Apache-2.0으로 완전 재현한 오픈소스 생체분자 구조 모델",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-10",
+      "note": "코드와 가중치 모두 Apache-2.0(HF 가중치는 자동 승인 신청제).",
+      "ref": null,
+      "gh": { "full_name": "aqlaboratory/openfold-3", "url": "https://github.com/aqlaboratory/openfold-3" },
+      "variants": [
+        { "id": "OpenFold/OpenFold3", "url": "https://huggingface.co/OpenFold/OpenFold3" }
+      ]
+    },
+    {
+      "name": "RFdiffusion 2",
+      "category": "생명과학(단백질·DNA·세포)",
+      "org": "University of Washington (Institute for Protein Design)",
+      "org_type": "대학",
+      "use": "원자 단위 활성 부위(효소 촉매 자리·리간드 결합 부위)를 직접 조건으로 걸어 새로운 효소와 단백질을 설계하는 2세대 단백질 생성 확산 모델",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-01",
+      "note": "가중치는 UW IPD 서버에서 별도 스크립트로 내려받는다.",
+      "ref": null,
+      "gh": { "full_name": "RosettaCommons/RFdiffusion2", "url": "https://github.com/RosettaCommons/RFdiffusion2" },
+      "variants": []
+    },
+    {
+      "name": "Carbon-X",
+      "category": "생명과학(단백질·DNA·세포)",
+      "org": "Hugging Face Bio",
+      "org_type": "기업 연구소",
+      "use": "DNA 서열 이해와 생성에 특화된 148억 파라미터 오픈 유전체 언어 모델(경량 Carbon-A 1.2B 포함)",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-10",
+      "note": "코드와 가중치 모두 Apache-2.0. 2026년 10월 공개.",
+      "ref": null,
+      "gh": { "full_name": "huggingface/carbon", "url": "https://github.com/huggingface/carbon" },
+      "variants": [
+        { "id": "HuggingFaceBio/Carbon-X", "url": "https://huggingface.co/HuggingFaceBio/Carbon-X" },
+        { "id": "HuggingFaceBio/Carbon-A-1.2B", "url": "https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B" }
+      ]
+    },
+    {
+      "name": "BioReason-Pro 2",
+      "category": "생명과학(단백질·DNA·세포)",
+      "org": "NVIDIA BioNeMo · Goodfire",
+      "org_type": "기업 연구소",
+      "use": "생물학 실험 설계와 분자 기전 추론을 강화학습으로 끌어올린 90억 파라미터 생명과학 추론 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "코드는 MIT, 가중치는 OpenMDW-1.1 라이선스. 2026년 11월 공개.",
+      "ref": null,
+      "gh": { "full_name": "NVIDIA-BioNeMo/BioReason-Pro-2", "url": "https://github.com/NVIDIA-BioNeMo/BioReason-Pro-2" },
+      "variants": [
+        { "id": "nvidia/BioReason-Pro-2-9B-RL", "url": "https://huggingface.co/nvidia/BioReason-Pro-2-9B-RL" }
+      ]
+    },
+    {
+      "name": "EVA (RNA)",
+      "category": "생명과학(단백질·DNA·세포)",
+      "org": "GENTEL Lab",
+      "org_type": "대학",
+      "use": "긴 RNA 서열의 적합도(fitness) 제로샷 예측과 mRNA·기능성 RNA 서열 생성을 수행하는 오픈 RNA 파운데이션 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-02",
+      "note": "Apache-2.0 라이선스.",
+      "ref": null,
+      "gh": { "full_name": "GENTEL-lab/EVA", "url": "https://github.com/GENTEL-lab/EVA" },
+      "variants": [
+        { "id": "GENTEL-Lab/EVA", "url": "https://huggingface.co/GENTEL-Lab/EVA" }
+      ]
+    },
+    {
+      "name": "CASCADE",
+      "category": "생명과학(단백질·DNA·세포)",
+      "org": "Harvard Medical School (MIMS Lab)",
+      "org_type": "대학",
+      "use": "조직·질환 맥락 정보를 함께 반영해 단일세포 유전자 발현과 세포 상태 전이를 해석하는 단일세포 파운데이션 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-07",
+      "note": "코드와 가중치 모두 MIT 라이선스. 인간 폐 세포 아틀라스(HLCA) 사전학습 체크포인트 제공.",
+      "ref": null,
+      "gh": { "full_name": "mims-harvard/CASCADE", "url": "https://github.com/mims-harvard/CASCADE" },
+      "variants": [
+        { "id": "mims-harvard/CASCADE-HLCA", "url": "https://huggingface.co/mims-harvard/CASCADE-HLCA" }
+      ]
+    },
+    {
+      "name": "MatterSim",
+      "category": "화학·신소재",
+      "org": "Microsoft Research",
+      "org_type": "기업 연구소",
+      "use": "주기율표 전반의 원소와 0~5,000 K·1,000 GPa 극한 온도·압력 조건에서 결정 물성과 분자동역학을 시뮬레이션하는 범용 원자간 포텐셜",
+      "is_mit": false,
+      "featured": true,
+      "is_new": false,
+      "added_in": "2026-11",
+      "released": null,
+      "note": "MIT 라이선스. 1M·5M 체크포인트를 공식 패키지가 자동 내려받는다.",
+      "ref": null,
+      "gh": { "full_name": "microsoft/mattersim", "url": "https://github.com/microsoft/mattersim" },
+      "variants": []
+    },
+    {
+      "name": "Orb-v3 / OrbMol",
+      "category": "화학·신소재",
+      "org": "Orbital Materials",
+      "org_type": "기업 연구소",
+      "use": "무기 결정(Orb-v3)과 전하·스핀을 반영한 분자·전해질·금속착물(OrbMol v2)을 고속 시뮬레이션하는 범용 머신러닝 포텐셜",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-05",
+      "note": "코드는 Apache-2.0 라이선스.",
+      "ref": null,
+      "gh": { "full_name": "orbital-materials/orb-models", "url": "https://github.com/orbital-materials/orb-models" },
+      "variants": [
+        { "id": "Orbital-Materials/orbmol-v2", "url": "https://huggingface.co/Orbital-Materials/orbmol-v2" },
+        { "id": "Orbital-Materials/OrbMol", "url": "https://huggingface.co/Orbital-Materials/OrbMol" }
+      ]
+    },
+    {
+      "name": "CheMeleon",
+      "category": "화학·신소재",
+      "org": "Imperial College London",
+      "org_type": "대학",
+      "use": "텍스트 설명이나 목표 화학 조성을 입력하면 3차원 결정 격자 구조를 생성하는 텍스트 조건부 결정 확산 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": false,
+      "added_in": "2026-11",
+      "released": null,
+      "note": "MIT 라이선스.",
+      "ref": null,
+      "gh": { "full_name": "hspark1212/chemeleon", "url": "https://github.com/hspark1212/chemeleon" },
+      "variants": []
+    },
+    {
+      "name": "Cosmos 3",
+      "category": "월드 모델·영상 예측",
+      "org": "NVIDIA",
+      "org_type": "기업 연구소",
+      "use": "물리 AI와 로봇 시뮬레이션을 위해 영상 예측과 행동 제어를 통합한 엔비디아 3세대 옴니모달 월드 모델(Edge 4B · Nano 16B · Super 64B)",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-03",
+      "note": "NVIDIA 오픈 모델 라이선스. Edge(4B)는 Jetson 등 엣지 장비와 로컬 실행에 맞췄고, LeRobot 정책 이식판도 공개됐다.",
+      "ref": null,
+      "gh": { "full_name": "NVIDIA/cosmos", "url": "https://github.com/NVIDIA/cosmos" },
+      "variants": [
+        { "id": "nvidia/Cosmos3-Nano", "url": "https://huggingface.co/nvidia/Cosmos3-Nano" },
+        { "id": "nvidia/Cosmos3-Super", "url": "https://huggingface.co/nvidia/Cosmos3-Super" },
+        { "id": "nvidia/Cosmos3-Edge", "url": "https://huggingface.co/nvidia/Cosmos3-Edge" }
+      ]
+    },
+    {
+      "name": "Innata-0-ACWM",
+      "category": "월드 모델·영상 예측",
+      "org": "BAAI (베이징 인공지능연구원)",
+      "org_type": "공공·비영리 연구소",
+      "use": "초기 카메라 화면과 로봇 행동 시퀀스를 넣으면 미래 물리 장면을 영상으로 예측하는 157억 파라미터 행동 조건부 월드 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "코드와 가중치 모두 Apache-2.0. 2026년 11월 26일 공개.",
+      "ref": "https://arxiv.org/abs/2611.30254",
+      "gh": { "full_name": "baai-eai/innata-framework-inference", "url": "https://github.com/baai-eai/innata-framework-inference" },
+      "variants": [
+        { "id": "BAAI/Innata-0-ACWM", "url": "https://huggingface.co/BAAI/Innata-0-ACWM" }
+      ]
+    },
+    {
+      "name": "InternW0",
+      "category": "월드 모델·영상 예측",
+      "org": "Shanghai AI Laboratory (InternRobotics)",
+      "org_type": "공공·비영리 연구소",
+      "use": "비대칭 VideoDiT 구조로 미래 시각 예측과 연속 로봇 제어를 하나로 묶은 물리 월드-액션 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-10",
+      "note": "HF 가중치는 MIT 라이선스. 2026년 10월 공개.",
+      "ref": "https://arxiv.org/abs/2609.27656",
+      "gh": { "full_name": "Sage-PhysicalAI/InternW0", "url": "https://github.com/Sage-PhysicalAI/InternW0" },
+      "variants": [
+        { "id": "InternRobotics/InternW0-Base", "url": "https://huggingface.co/InternRobotics/InternW0-Base" },
+        { "id": "InternRobotics/InternW0-Delta-Base", "url": "https://huggingface.co/InternRobotics/InternW0-Delta-Base" }
+      ]
+    },
+    {
+      "name": "FRED",
+      "category": "월드 모델·영상 예측",
+      "org": "KAIST (ALIN Lab)",
+      "org_type": "대학",
+      "use": "반복 영상 생성 대신 단 한 번의 디노이징으로 미래 영상 표현을 자기증류해 월드-액션 모델의 연산 비용을 크게 줄인 카이스트 모델",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-10",
+      "note": "코드와 가중치 모두 Apache-2.0. 2026년 10월 공개.",
+      "ref": "https://arxiv.org/abs/2610.30320",
+      "gh": { "full_name": "suhyeok-jang/FRED", "url": "https://github.com/suhyeok-jang/FRED" },
+      "variants": [
+        { "id": "FRED-AGI-LAB/fred-wan22-5b-droid", "url": "https://huggingface.co/FRED-AGI-LAB/fred-wan22-5b-droid" },
+        { "id": "FRED-AGI-LAB/fred-wan21-14b-droid", "url": "https://huggingface.co/FRED-AGI-LAB/fred-wan21-14b-droid" }
+      ]
+    },
+    {
+      "name": "SCALE4D",
+      "category": "월드 모델·영상 예측",
+      "org": "Meta FAIR",
+      "org_type": "기업 연구소",
+      "use": "다중 카메라 시점과 보정 정보를 활용해 로봇·체화 AI 환경의 실측(metric) 3D 기하와 4D 동적 움직임을 복원하는 피드포워드 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "HF 저장소는 CC BY-NC 4.0(비상업)이며 2026년 11월 공개됐다.",
+      "ref": null,
+      "gh": { "full_name": "facebookresearch/rlr_scale4d", "url": "https://github.com/facebookresearch/rlr_scale4d" },
+      "variants": [
+        { "id": "facebook/SCALE4D", "url": "https://huggingface.co/facebook/SCALE4D" }
+      ]
+    },
+    {
+      "name": "Newton",
+      "category": "AI 훈련 환경·시뮬레이터",
+      "org": "Linux Foundation · Disney Research · Google DeepMind · NVIDIA",
+      "org_type": "공공·비영리 연구소",
+      "use": "NVIDIA Warp 위에 구축된 GPU 가속·미분 가능 다중 물리 시뮬레이션 엔진. 강체·천·연체·입자 물리를 한 환경에서 풀며 MuJoCo Warp를 백엔드로 통합한다",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-04",
+      "note": "Apache-2.0 라이선스. Linux Foundation 산하 오픈소스 프로젝트로 관리된다.",
+      "ref": null,
+      "gh": { "full_name": "newton-physics/newton", "url": "https://github.com/newton-physics/newton" },
+      "variants": []
+    },
+    {
+      "name": "MuJoCo Warp",
+      "category": "AI 훈련 환경·시뮬레이터",
+      "org": "Google DeepMind · NVIDIA",
+      "org_type": "기업 연구소",
+      "use": "표준 로봇 물리 엔진 MuJoCo를 NVIDIA Warp 기반 GPU 대규모 병렬 실행으로 재구현해 강화학습 시뮬레이션 속도를 획기적으로 높인 엔진",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-03",
+      "note": "Apache-2.0 라이선스.",
+      "ref": null,
+      "gh": { "full_name": "google-deepmind/mujoco_warp", "url": "https://github.com/google-deepmind/mujoco_warp" },
+      "variants": []
+    },
+    {
+      "name": "Alloy",
+      "category": "AI 훈련 환경·시뮬레이터",
+      "org": "Argon Robotics",
+      "org_type": "기업 연구소",
+      "use": "Newton·MuJoCo Warp 위에 강체 로봇과 천·케이블·액체·모래·연체를 한 장면에서 병렬 GPU 시뮬레이션하는 로봇 학습 전용 다중 재질 물리 엔진",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "Apache-2.0 라이선스. 2026년 11월 공개.",
+      "ref": null,
+      "gh": { "full_name": "argonrobotics-ai/alloy", "url": "https://github.com/argonrobotics-ai/alloy" },
+      "variants": []
+    },
+    {
+      "name": "PEAR",
+      "category": "로봇 AI",
+      "org": "MIT Han Lab · UC Berkeley · UCSD · NVIDIA",
+      "org_type": "대학+기업",
+      "use": "사람 시연 데이터 없이 시뮬레이션 강화학습(GRPO)만으로 추론 모델이 직접 실제 로봇 팔의 궤적과 그리퍼를 제어하게 만드는 27B 에이전틱 로봇 모델·엔진",
+      "is_mit": true,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "코드는 Apache-2.0. 2026년 11월 공개 직후 NVFP4 경량판과 DFlash2 가속판까지 함께 배포됐다.",
+      "ref": null,
+      "gh": { "full_name": "mit-han-lab/pear", "url": "https://github.com/mit-han-lab/pear" },
+      "variants": [
+        { "id": "mit-han-lab/Qwen3.8-27B-PEAR", "url": "https://huggingface.co/mit-han-lab/Qwen3.8-27B-PEAR" },
+        { "id": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4", "url": "https://huggingface.co/mit-han-lab/Qwen3.8-27B-PEAR-NVFP4" },
+        { "id": "mit-han-lab/Qwen3.8-27B-PEAR-DFlash2", "url": "https://huggingface.co/mit-han-lab/Qwen3.8-27B-PEAR-DFlash2" }
+      ]
+    },
+    {
+      "name": "RoboTracker",
+      "category": "로봇 AI",
+      "org": "Allen Institute for AI (Ai2)",
+      "org_type": "공공·비영리 연구소",
+      "use": "로봇 조작 영상 속 물체와 로봇 팔의 2D/3D 핵심 지점을 정밀 추적하는 포인트 트래커(MolmoSpaces 기반 1,500만 시뮬레이션·실사 혼합 학습)",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-11",
+      "note": "코드와 가중치 모두 Apache-2.0. 2026년 11월 공개.",
+      "ref": null,
+      "gh": { "full_name": "allenai/robotrack", "url": "https://github.com/allenai/robotrack" },
+      "variants": [
+        { "id": "allenai/RoboTracker", "url": "https://huggingface.co/allenai/RoboTracker" },
+        { "id": "allenai/RoboTracker-Warp", "url": "https://huggingface.co/allenai/RoboTracker-Warp" }
+      ]
+    },
+    {
+      "name": "UnifoLM-WLA / WMA",
+      "category": "로봇 AI",
+      "org": "Unitree Robotics",
+      "org_type": "기업 연구소",
+      "use": "휴머노이드 로봇(Unitree G1 등)의 탁상 조작과 전신 보행을 월드 모델 예측과 결합해 통합 제어하는 오픈소스 월드-언어-행동 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-09",
+      "note": "HF 가중치는 Apache-2.0. 2026년 9월 말 WLA-1.0 기반 모델이 공개됐다.",
+      "ref": null,
+      "gh": { "full_name": "unitreerobotics/unifolm-world-model-action", "url": "https://github.com/unitreerobotics/unifolm-world-model-action" },
+      "variants": [
+        { "id": "unitreerobotics/UnifoLM-WLA-1.0-Base", "url": "https://huggingface.co/unitreerobotics/UnifoLM-WLA-1.0-Base" }
+      ]
+    },
+    {
+      "name": "UniVLA",
+      "category": "로봇 AI",
+      "org": "BAAI (베이징 인공지능연구원)",
+      "org_type": "공공·비영리 연구소",
+      "use": "영상 예측 월드 모델 사전학습과 비전-언어-행동(VLA) 정책을 통합해 CALVIN·LIBERO·실제 로봇 조작까지 수행하는 통합 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-06",
+      "note": "저장소 라이선스가 별도 표기되어 있어 사용 전 확인이 필요하다.",
+      "ref": null,
+      "gh": { "full_name": "baaivision/UniVLA", "url": "https://github.com/baaivision/UniVLA" },
+      "variants": []
+    },
+    {
+      "name": "KORMo-10B",
+      "category": "범용 AI 도구·경량화",
+      "org": "KAIST (MLP Lab)",
+      "org_type": "대학",
+      "use": "사전학습 데이터·토크나이저·학습 코드·중간 체크포인트까지 전 과정을 투명하게 공개한 카이스트의 한국어-영어 완전 오픈소스 108억 모델",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-10",
+      "note": "Apache-2.0 라이선스. 국내 대학이 주도한 완전 공개형(Full-open) 한국어 LLM이다.",
+      "ref": null,
+      "gh": { "full_name": "MLP-Lab/KORMo-tutorial", "url": "https://github.com/MLP-Lab/KORMo-tutorial" },
+      "variants": [
+        { "id": "KORMo-Team/KORMo-10B-sft", "url": "https://huggingface.co/KORMo-Team/KORMo-10B-sft" },
+        { "id": "KORMo-Team/KORMo-10B-base", "url": "https://huggingface.co/KORMo-Team/KORMo-10B-base" }
+      ]
+    },
+    {
+      "name": "Marin",
+      "category": "범용 AI 도구·경량화",
+      "org": "Stanford University (Marin Open Lab)",
+      "org_type": "대학",
+      "use": "스탠퍼드가 시작한 완전 공개 파운데이션 모델 연구 랩·JAX 학습 프레임워크. 실험 로그·데이터 배합·체크포인트 전체를 깃허브와 HF에 공개한다",
+      "is_mit": false,
+      "featured": true,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-05",
+      "note": "Apache-2.0 라이선스. marin-community 조직에서 사전학습 모델과 데이터 도구를 수시 배포한다.",
+      "ref": "https://marin.community",
+      "gh": { "full_name": "marin-community/marin", "url": "https://github.com/marin-community/marin" },
+      "variants": []
+    },
+    {
+      "name": "Bolmo",
+      "category": "범용 AI 도구·경량화",
+      "org": "Allen Institute for AI (Ai2)",
+      "org_type": "공공·비영리 연구소",
+      "use": "서브워드 토크나이저 없이 원시 바이트(byte) 단위로 텍스트를 직접 처리하는 Ai2의 완전 공개 바이트 레벨 언어 모델(1B·7B)",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-12",
+      "note": "코드와 가중치 모두 Apache-2.0. xLSTM 블록을 결합해 바이트 모델의 연산 효율을 높였다.",
+      "ref": null,
+      "gh": { "full_name": "allenai/bolmo-core", "url": "https://github.com/allenai/bolmo-core" },
+      "variants": [
+        { "id": "allenai/Bolmo-7B", "url": "https://huggingface.co/allenai/Bolmo-7B" },
+        { "id": "allenai/Bolmo-1B", "url": "https://huggingface.co/allenai/Bolmo-1B" }
+      ]
+    },
+    {
+      "name": "OpenScholar",
+      "category": "범용 AI 도구·경량화",
+      "org": "Allen Institute for AI (Ai2) · University of Washington",
+      "org_type": "공공·비영리 연구소",
+      "use": "4,500만 편 이상의 오픈 액세스 논문 DB에서 근거를 검색·인용해 학술 문헌을 종합하는 과학 전용 검색증강(RAG) 언어 모델(Nature 게재)",
+      "is_mit": false,
+      "featured": true,
+      "is_new": false,
+      "added_in": "2026-11",
+      "released": null,
+      "note": "Llama 3.1 8B 기반으로 인용 정확도에서 대형 상용 모델을 웃도는 성능을 기록했다.",
+      "ref": null,
+      "gh": { "full_name": "AkariAsai/OpenScholar", "url": "https://github.com/AkariAsai/OpenScholar" },
+      "variants": [
+        { "id": "OpenSciLM/Llama-3.1_OpenScholar-8B", "url": "https://huggingface.co/OpenSciLM/Llama-3.1_OpenScholar-8B" }
+      ]
+    },
+    {
+      "name": "OptiMind-RL (OptiGuide)",
+      "category": "범용 AI 도구·경량화",
+      "org": "Microsoft Research",
+      "org_type": "기업 연구소",
+      "use": "공급망·물류·스케줄링 같은 자연어 의사결정 문제를 실행 가능한 수리 최적화(MILP/솔버) 코드로 자동 변환하는 209억 파라미터 특화 모델",
+      "is_mit": false,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2026-09",
+      "note": "코드와 가중치 모두 MIT 라이선스. 2026년 9월 말 OptiMind-RL이 공개됐다.",
+      "ref": "https://arxiv.org/abs/2509.22979",
+      "gh": { "full_name": "microsoft/OptiGuide", "url": "https://github.com/microsoft/OptiGuide" },
+      "variants": [
+        { "id": "microsoft/OptiMind-RL", "url": "https://huggingface.co/microsoft/OptiMind-RL" }
+      ]
+    },
+    {
+      "name": "DC-Gen",
+      "category": "범용 AI 도구·경량화",
+      "org": "MIT Han Lab",
+      "org_type": "대학",
+      "use": "고압축 오토인코더(DC-AE)를 기반으로 이미지·영상 생성 속도와 효율을 극대화한 MIT Han Lab의 후속 경량 생성 프레임워크",
+      "is_mit": true,
+      "featured": false,
+      "is_new": true,
+      "added_in": "2026-11",
+      "released": "2025-06",
+      "note": "Apache-2.0 라이선스. 유지보수가 끝난 EfficientViT 저장소의 공식 후속 프로젝트다.",
+      "ref": null,
+      "gh": { "full_name": "dc-ai-projects/DC-Gen", "url": "https://github.com/dc-ai-projects/DC-Gen" },
+      "variants": []
+    }
+  ]
+}

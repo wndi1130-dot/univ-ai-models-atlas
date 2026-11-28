@@ -1,0 +1,5 @@
+tools/atlas-sync/target/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
