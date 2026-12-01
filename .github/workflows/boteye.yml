@@ -1,0 +1,50 @@
+name: BotEye AI Crawler Gate & Atlas Sync Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify-and-gate:
+    name: Atlas Sync Tests & BotEye Non-JS Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Verify atlas-sync lint, tests, and data schema
+        run: |
+          cargo fmt --manifest-path tools/atlas-sync/Cargo.toml --check
+          cargo clippy --manifest-path tools/atlas-sync/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path tools/atlas-sync/Cargo.toml
+          cargo run --manifest-path tools/atlas-sync/Cargo.toml -- validate --data data/models.json
+
+      - name: Run BotEye Deterministic AI Crawler Reachability Gate
+        uses: wndi1130-dot/boteye/action@main
+        with:
+          target: ./index.html
+          expect: |
+            KAIST
+            MIT
+            Stanford
+            Chronos-2
+            KORMo-10B
+          min-bvr: "0.85"
+          max-script-ratio: "0.85"
+          sarif-out: boteye.sarif
+
+      - name: Verify llms.txt & external JS assets exist
+        shell: bash
+        run: |
+          test -s ./llms.txt
+          test -s ./data/models.js
+          test -s ./assets/atlas.js
+          test -s ./boteye.sarif
