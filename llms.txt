@@ -1,0 +1,79 @@
+# 대학·연구소 AI 모델 도감 (Open-Source University & Lab AI Models Atlas)
+> MIT·KAIST·스탠퍼드 등 세계 대학·공공연구소·기업 연구소가 GitHub·Hugging Face에 공개한 오픈소스 AI 모델 210종의 용도, 파라미터 수, 모델 파일 용량, 실행 규모, GitHub 별 수와 최근 커밋을 공개 API로 실측한 도감 (실측 기준일: 2026-11-29).
+
+## Canonical Sources
+- [대학·연구소 AI 모델 도감 웹 페이지](https://wndi1130-dot.github.io/univ-ai-models-atlas/): 전체 210종 사전 렌더링 HTML 테이블 및 인터랙티브 필터
+- [원본 실측 JSON 데이터셋](https://wndi1130-dot.github.io/univ-ai-models-atlas/data/models.json): 전 항목 파라미터·가중치 바이트·GitHub/Hugging Face 메타데이터
+- [GitHub 저장소](https://github.com/wndi1130-dot/univ-ai-models-atlas): Rust 실측 CLI(`tools/atlas-sync`) 및 개정 내역
+
+## Categories & Featured Models
+
+### 시계열·표 데이터 예측 (25종)
+- [Chronos-2 / Chronos-Bolt](https://github.com/amazon-science/chronos-forecasting): Amazon Science (AWS AI Labs) — 파라미터 1.2억, 용량 478 MB, 과거 수치만 넣으면 미래 값을 확률 범위로 예측하는 범용 시계열 모델. 추가 학습 없이 바로 쓰고, Chronos-2는 여러 변수와 외부 요인까지 함께 반영한다
+- [TimesFM](https://github.com/google-research/timesfm): Google Research — 파라미터 2.3억, 용량 925 MB, 구글이 약 1,000억 개 시점 데이터로 사전학습한 시계열 예측 모델. 판매량·트래픽·수요를 추가 학습 없이 예측한다
+- [TabPFN (v2 · v3.5)](https://github.com/PriorLabs/TabPFN): University of Freiburg · Prior Labs — 파라미터 —, 용량 876 MB, 엑셀 같은 표 데이터로 분류·회귀를 추가 학습 없이 몇 초 만에 예측한다(Nature 2025). 2026년 v3·v3.5로 확장되며 시계열 예측(TabPFN-TS)까지 지원한다
+- [Timestral](https://github.com/mistralai/timestral): Mistral AI — 파라미터 2.1억, 용량 837 MB, 예측 구간을 분리해 계산하는 DHF 구조와 외부 공변량을 기본 지원하는 확률적 시계열 파운데이션 모델(5M~209M). 2026년 10월 공개 직후 GIFT-Eval 상위권에 올랐다
+- [TabICL](https://github.com/soda-inria/tabicl): INRIA (Soda 팀) — 파라미터 —, 용량 108 MB, 열→행 이중 어텐션으로 최대 50만 행 규모의 대용량 표 데이터까지 별도 학습 없이 한 번에 분류·회귀하는 인컨텍스트 표 파운데이션 모델
+
+### 금융·경제 예측 (8종)
+- [Kronos](https://github.com/shiyu-coder/Kronos): Tsinghua University — 파라미터 1억, 용량 409 MB, 전 세계 45개 거래소의 캔들차트(시가·고가·저가·종가·거래량)로 학습한 금융 시계열 모델. 가격·변동성 예측에 쓴다
+- [Qlib](https://github.com/microsoft/qlib): Microsoft Research Asia — 파라미터 —, 용량 가중치 미공개/코드, 데이터 수집·팩터 모델·백테스트까지 갖춘 AI 퀀트 투자 연구 플랫폼
+- [FinRobot](https://github.com/AI4Finance-Foundation/FinRobot): AI4Finance Foundation (Columbia University 출신) — 파라미터 —, 용량 가중치 미공개/코드, 재무제표 분석·기업 리포트 작성·시장 예측을 여러 금융 특화 AI 에이전트가 분업해 처리하는 오픈소스 금융 에이전트 플랫폼
+
+### 날씨·기후·환경 (26종)
+- [GraphCast](https://github.com/google-deepmind/weathernext): Google DeepMind — 파라미터 —, 용량 146 MB, 전 지구 날씨를 10일 앞까지 1분 안팎에 예측하는 그래프 신경망 예보 모델(Science 2023)
+- [Aurora](https://github.com/microsoft/aurora): Microsoft Research — 파라미터 —, 용량 5.1 GB, 날씨·대기질·해양 파랑·태풍 경로를 한 모델로 예측하는 지구 시스템 파운데이션 모델(Nature 2025)
+- [AIFS (Anemoi)](https://github.com/ecmwf/anemoi-core): ECMWF (유럽중기예보센터) — 파라미터 —, 용량 994 MB, 유럽중기예보센터(ECMWF)가 실무 예보에 투입한 오픈소스 AI 수치예보 시스템. 2026년 결정론·앙상블 AIFS 2.0 가중치를 공개했다
+- [ACE2.5-ERA5](https://github.com/ai2cm/ace): Allen Institute for AI (Ai2) — 파라미터 —, 용량 5.5 GB, 며칠 날씨부터 수세기 기후 변동성까지 안정적으로 모사하는 Ai2 대기 에뮬레이터의 2026년 11월 최신 세대(ERA5 재분석 자료 기반)
+
+### 건강·의료 예측 (10종)
+- [Mirai](https://github.com/yala/Mirai): MIT CSAIL · Massachusetts General Hospital — 파라미터 —, 용량 가중치 미공개/코드, 유방촬영(맘모그램) 사진 한 세트로 향후 5년 내 유방암 발병 위험을 예측한다
+- [Sybil](https://github.com/reginabarzilaygroup/Sybil): MIT · Massachusetts General Hospital — 파라미터 —, 용량 696 MB, 저선량 흉부 CT 한 번으로 향후 1~6년 폐암 발병 위험을 예측한다
+- [Delphi-2M](https://github.com/gerstung-lab/Delphi): EMBL-EBI · DKFZ (독일암연구센터) · University of Copenhagen — 파라미터 220만, 용량 가중치 미공개/코드, 개인의 진단 이력과 생활습관으로 1,000여 개 질병의 향후 최대 20년 발병 위험을 예측한다(Nature 2025)
+- [Merlin](https://github.com/StanfordMIMI/Merlin): Stanford University (MIMI Lab) — 파라미터 —, 용량 28.5 GB, 복부 3D CT 영상과 전자의무기록(EHR)·판독문을 함께 학습해 5년 질환 발병 위험 예측과 영상 판독을 수행하는 3D 의료 비전-언어 모델
+- [MedGemma](https://github.com/Google-Health/medgemma): Google Research · Health AI — 파라미터 43억, 용량 8.6 GB, 흉부 X선·피부·안과·병리 영상과 임상 텍스트를 함께 이해하는 구글의 오픈 의료 멀티모달 파운데이션 모델(4B·27B)
+
+### 인간 행동·사회 시뮬레이션 (11종)
+- [Centaur](https://wndi1130-dot.github.io/univ-ai-models-atlas/): Helmholtz Munich — 파라미터 706억, 용량 141 GB, 160개 심리실험, 1,000만 건 넘는 선택 데이터로 학습해 사람의 판단·선택을 예측하는 인지 모델(Nature 2025)
+- [Generative Agents (Smallville)](https://github.com/joonspk-research/generative_agents): Stanford University — 파라미터 —, 용량 가중치 미공개/코드, 25명의 AI 주민이 사는 가상 마을에서 일상·대화·약속을 사람처럼 시뮬레이션한다
+- [OASIS](https://github.com/camel-ai/oasis): CAMEL-AI (KAUST 등 공동) — 파라미터 —, 용량 가중치 미공개/코드, 최대 100만 명의 AI 사용자로 X·레딧 같은 SNS의 여론 확산과 가짜뉴스 전파를 시뮬레이션한다
+
+### 생명과학(단백질·DNA·세포) (20종)
+- [AlphaFold 3](https://github.com/google-deepmind/alphafold3): Google DeepMind · Isomorphic Labs — 파라미터 —, 용량 가중치 미공개/코드, 단백질·DNA·RNA·약물 분자가 결합한 복합체의 3차원 구조를 예측한다(가중치는 신청 후 비상업 제공)
+- [Boltz-2](https://github.com/jwohlwend/boltz): MIT Jameel Clinic · Recursion — 파라미터 —, 용량 2.3 GB, AlphaFold3급 구조 예측에 약물 결합 세기(친화도) 예측을 더한 모델. MIT 라이선스라 상업 사용도 가능하다
+- [RFdiffusion](https://github.com/RosettaCommons/RFdiffusion): University of Washington (Institute for Protein Design) — 파라미터 —, 용량 가중치 미공개/코드, 원하는 기능(결합·효소 등)을 가진 새 단백질을 설계·생성한다(2024 노벨화학상 베이커 연구실)
+- [Evo 2](https://github.com/ArcInstitute/evo2): Arc Institute · Stanford University · NVIDIA — 파라미터 400억, 용량 82.3 GB, 여러 생물의 DNA 약 9조 염기로 학습해 유전 변이의 질병 영향을 예측하고 유전체를 설계한다
+- [OpenFold 3](https://github.com/aqlaboratory/openfold-3): Columbia University (AlQuraishi Lab) · OpenFold 컨소시엄 — 파라미터 —, 용량 3.8 GB, AlphaFold 3의 단백질·DNA·RNA·저분자 복합체 구조 예측 능력을 상업 이용 가능한 Apache-2.0으로 완전 재현한 오픈소스 생체분자 구조 모델
+
+### 화학·신소재 (14종)
+- [Chemprop](https://github.com/chemprop/chemprop): MIT (Green·Jensen 연구실) — 파라미터 —, 용량 가중치 미공개/코드, 분자 구조로 독성·용해도·항균 활성 같은 성질을 예측한다(신규 항생제 할리신 발견에 사용)
+- [MACE](https://github.com/ACEsuit/mace): University of Cambridge 등 — 파라미터 469만, 용량 44 MB, 원자 사이 힘을 양자계산 수준 정확도로 훨씬 빠르게 계산하는 머신러닝 퍼텐셜(배터리·촉매 시뮬레이션)
+- [MatterGen](https://github.com/microsoft/mattergen): Microsoft Research — 파라미터 4,680만, 용량 563 MB, 원하는 물성(자성·밴드갭·강성 등)을 조건으로 새 결정 소재를 생성한다(Nature 2025)
+- [MatterSim](https://github.com/microsoft/mattersim): Microsoft Research — 파라미터 —, 용량 가중치 미공개/코드, 주기율표 전반의 원소와 0~5,000 K·1,000 GPa 극한 온도·압력 조건에서 결정 물성과 분자동역학을 시뮬레이션하는 범용 원자간 포텐셜
+
+### 월드 모델·영상 예측 (21종)
+- [Cosmos-Predict2.5](https://github.com/nvidia-cosmos/cosmos-predict2.5): NVIDIA — 파라미터 20억, 용량 12.4 GB, 현재 영상과 지시문으로 물리적으로 그럴듯한 미래 장면을 생성해 로봇·자율주행 학습 데이터로 쓴다
+- [V-JEPA 2](https://github.com/facebookresearch/vjepa2): Meta FAIR — 파라미터 10억, 용량 16.5 GB, 대량의 영상으로 세상의 움직임을 학습해 로봇이 처음 보는 물체도 계획해서 조작하게 한다
+- [DIAMOND](https://github.com/eloialonso/diamond): University of Geneva · University of Edinburgh · Microsoft Research — 파라미터 3.8억, 용량 1.5 GB, 확산모델로 게임 화면을 통째로 학습해 AI 머릿속에서 게임(Atari·CS:GO)이 실행되게 한 월드 모델(NeurIPS 2024)
+- [Cosmos 3](https://github.com/NVIDIA/cosmos): NVIDIA — 파라미터 158억, 용량 32.9 GB, 물리 AI와 로봇 시뮬레이션을 위해 영상 예측과 행동 제어를 통합한 엔비디아 3세대 옴니모달 월드 모델(Edge 4B · Nano 16B · Super 64B)
+- [FRED](https://github.com/suhyeok-jang/FRED): KAIST (ALIN Lab) — 파라미터 —, 용량 22.5 GB, 반복 영상 생성 대신 단 한 번의 디노이징으로 미래 영상 표현을 자기증류해 월드-액션 모델의 연산 비용을 크게 줄인 카이스트 모델
+
+### AI 훈련 환경·시뮬레이터 (23종)
+- [Genesis](https://github.com/Genesis-Embodied-AI/genesis-world): Genesis-Embodied-AI (CMU 주도, 20여 개 대학·연구소) — 파라미터 —, 용량 가중치 미공개/코드, 로봇·물체·유체를 초고속으로 물리 시뮬레이션해 로봇 학습 데이터를 만드는 플랫폼
+- [MuJoCo](https://github.com/google-deepmind/mujoco): Google DeepMind (원 개발: University of Washington) — 파라미터 —, 용량 가중치 미공개/코드, 로봇·생체역학 연구의 표준 물리 엔진
+- [OSWorld](https://github.com/xlang-ai/OSWorld): University of Hong Kong (XLang Lab) 등 — 파라미터 —, 용량 가중치 미공개/코드, 실제 우분투·윈도우 컴퓨터를 조작하는 AI 에이전트를 평가하는 환경
+- [Newton](https://github.com/newton-physics/newton): Linux Foundation · Disney Research · Google DeepMind · NVIDIA — 파라미터 —, 용량 가중치 미공개/코드, NVIDIA Warp 위에 구축된 GPU 가속·미분 가능 다중 물리 시뮬레이션 엔진. 강체·천·연체·입자 물리를 한 환경에서 풀며 MuJoCo Warp를 백엔드로 통합한다
+- [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp): Google DeepMind · NVIDIA — 파라미터 —, 용량 가중치 미공개/코드, 표준 로봇 물리 엔진 MuJoCo를 NVIDIA Warp 기반 GPU 대규모 병렬 실행으로 재구현해 강화학습 시뮬레이션 속도를 획기적으로 높인 엔진
+
+### 로봇 AI (16종)
+- [OpenVLA](https://github.com/openvla/openvla): Stanford · UC Berkeley · Toyota Research Institute · Google DeepMind 등 — 파라미터 75억, 용량 15.1 GB, 카메라 영상과 말 지시를 받아 로봇 팔 동작을 출력하는 오픈 VLA(시각·언어·행동) 모델
+- [openpi (π0 / π0.5)](https://github.com/Physical-Intelligence/openpi): Physical Intelligence — 파라미터 33억, 용량 12.0 GB, 빨래 개기·식탁 정리 같은 여러 단계 작업을 하는 범용 로봇 파운데이션 모델
+- [LeRobot / SmolVLA](https://github.com/huggingface/lerobot): Hugging Face — 파라미터 4.5억, 용량 907 MB, 저가 로봇팔로 데이터 수집·모방학습·배포까지 하는 오픈 로봇 AI 도구. 경량 VLA인 SmolVLA를 포함한다
+- [PEAR](https://github.com/mit-han-lab/pear): MIT Han Lab · UC Berkeley · UCSD · NVIDIA — 파라미터 274억, 용량 55.6 GB, 사람 시연 데이터 없이 시뮬레이션 강화학습(GRPO)만으로 추론 모델이 직접 실제 로봇 팔의 궤적과 그리퍼를 제어하게 만드는 27B 에이전틱 로봇 모델·엔진
+
+### 범용 AI 도구·경량화 (36종)
+- [KAN (pykan)](https://github.com/KindXiaoming/pykan): MIT · Caltech 등 — 파라미터 —, 용량 가중치 미공개/코드, 신경망이 배운 결과를 사람이 읽을 수 있는 수식으로 바꿔 과학 법칙 발견에 쓰는 새 신경망 구조
+- [AWQ](https://github.com/mit-han-lab/llm-awq): MIT Han Lab — 파라미터 —, 용량 가중치 미공개/코드, LLM을 4비트로 압축해 노트북·스마트폰에서 돌리는 양자화 기법(MLSys 2024 최우수논문)
+- [vLLM](https://github.com/vllm-project/vllm): UC Berkeley Sky Computing Lab — 파라미터 —, 용량 가중치 미공개/코드, LLM을 빠르고 싸게 서비스하는 추론 엔진(업계 표준)
+- [LLaMA-Factory](https://github.com/hiyouga/LlamaFactory): Beihang University — 파라미터 —, 용량 가중치 미공개/코드, 100여 종 오픈 LLM을 코드 없이 웹 화면에서 미세조정한다
+- [KORMo-10B](https://github.com/MLP-Lab/KORMo-tutorial): KAIST (MLP Lab) — 파라미터 108억, 용량 21.5 GB, 사전학습 데이터·토크나이저·학습 코드·중간 체크포인트까지 전 과정을 투명하게 공개한 카이스트의 한국어-영어 완전 오픈소스 108억 모델

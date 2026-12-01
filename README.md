@@ -4,6 +4,7 @@ MIT·KAIST·스탠퍼드를 비롯한 세계 대학·공공연구소·기업 연
 
 - **라이브 웹 도감 (GitHub Pages):** https://wndi1130-dot.github.io/univ-ai-models-atlas/
 - **원본 데이터 (JSON):** [`data/models.json`](./data/models.json)
+- **에이전트 색인 (`llms.txt`):** [`llms.txt`](./llms.txt) *(단일 진실 원천 `data/models.json`에서 결정론적 컴파일)*
 - **실측 기준일:** `2026-11-29` *(초판 `2026-09-11` 167종 → 개정판 `2026-11-29` 210종)*
 
 ## 수록 분야 (11개 세부 분야 · 4개 묶음)
@@ -38,7 +39,11 @@ cargo fmt --manifest-path tools/atlas-sync/Cargo.toml --check
 cargo clippy --manifest-path tools/atlas-sync/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path tools/atlas-sync/Cargo.toml
 
-# 최신 GitHub·HF API 재실측 및 index.html 반영 (GH_TOKEN 설정 시 시간당 5,000회 허용)
+# 최신 GitHub·HF API 재실측 및 SSR HTML / data/models.js / llms.txt 반영 (GH_TOKEN 설정 시 시간당 5,000회 허용)
 cargo run --release --manifest-path tools/atlas-sync/Cargo.toml -- \
-  sync --data data/models.json --html index.html
+  sync --data data/models.json --html index.html --js data/models.js --llms llms.txt
+
+# 로컬 data/models.json에서 사전 렌더링 HTML(210종 시맨틱 테이블 + JSON-LD @graph), data/models.js, llms.txt만 결정론적 재생성
+cargo run --release --manifest-path tools/atlas-sync/Cargo.toml -- \
+  render --data data/models.json --html index.html --js data/models.js --llms llms.txt
 ```

@@ -1,3 +1,4 @@
+use atlas_sync::ssr::{render_llms_txt, render_models_js, render_ssr_into_html, SSR_ROWS_START};
 use atlas_sync::{
     apply_bundle, atomic_write_utf8, inject_json_into_html, sync_atlas, validate_atlas,
     AdditionsBundle, ApiClient, AtlasError, Clock, GhApiRepo, HfApiModel, RawAtlasData,
@@ -134,6 +135,8 @@ fn run() -> Result<(), AtlasError> {
     let mut base_path: Option<PathBuf> = None;
     let mut bundle_path: Option<PathBuf> = None;
     let mut html_path: Option<PathBuf> = None;
+    let mut js_path: Option<PathBuf> = None;
+    let mut llms_path: Option<PathBuf> = None;
     let mut date_override: Option<String> = None;
 
     let mut i = 2;
@@ -169,6 +172,22 @@ fn run() -> Result<(), AtlasError> {
                     i += 2;
                 } else {
                     return Err(AtlasError::Io("--html requires a path".to_string()));
+                }
+            }
+            "--js" => {
+                if let Some(v) = args.get(i + 1) {
+                    js_path = Some(PathBuf::from(v));
+                    i += 2;
+                } else {
+                    return Err(AtlasError::Io("--js requires a path".to_string()));
+                }
+            }
+            "--llms" => {
+                if let Some(v) = args.get(i + 1) {
+                    llms_path = Some(PathBuf::from(v));
+                    i += 2;
+                } else {
+                    return Err(AtlasError::Io("--llms requires a path".to_string()));
                 }
             }
             "--date" => {
@@ -237,12 +256,24 @@ fn run() -> Result<(), AtlasError> {
             atomic_write_utf8(&data_path, &pretty)?;
 
             if let Some(hp) = html_path {
-                let compact =
-                    serde_json::to_string(&atlas).map_err(|e| AtlasError::Json(e.to_string()))?;
                 let html = fs::read_to_string(&hp)
                     .map_err(|e| AtlasError::Io(format!("{}: {e}", hp.display())))?;
-                let updated = inject_json_into_html(&html, &compact)?;
+                let updated = if html.contains(SSR_ROWS_START) {
+                    render_ssr_into_html(&html, &atlas)?
+                } else {
+                    let compact = serde_json::to_string(&atlas)
+                        .map_err(|e| AtlasError::Json(e.to_string()))?;
+                    inject_json_into_html(&html, &compact)?
+                };
                 atomic_write_utf8(&hp, &updated)?;
+            }
+            if let Some(jp) = js_path {
+                let js = render_models_js(&atlas)?;
+                atomic_write_utf8(&jp, &js)?;
+            }
+            if let Some(lp) = llms_path {
+                let llms = render_llms_txt(&atlas);
+                atomic_write_utf8(&lp, &llms)?;
             }
 
             println!(
@@ -284,6 +315,34 @@ fn run() -> Result<(), AtlasError> {
             );
             Ok(())
         }
+        "render" => {
+            let hp = html_path
+                .ok_or_else(|| AtlasError::Io("render requires --html <path>".to_string()))?;
+            let raw = fs::read_to_string(&data_path)
+                .map_err(|e| AtlasError::Io(format!("{}: {e}", data_path.display())))?;
+            let atlas: RawAtlasData =
+                serde_json::from_str(&raw).map_err(|e| AtlasError::Json(e.to_string()))?;
+            validate_atlas(&atlas)?;
+
+            let html = fs::read_to_string(&hp)
+                .map_err(|e| AtlasError::Io(format!("{}: {e}", hp.display())))?;
+            let updated = render_ssr_into_html(&html, &atlas)?;
+            atomic_write_utf8(&hp, &updated)?;
+            if let Some(jp) = js_path {
+                let js = render_models_js(&atlas)?;
+                atomic_write_utf8(&jp, &js)?;
+            }
+            if let Some(lp) = llms_path {
+                let llms = render_llms_txt(&atlas);
+                atomic_write_utf8(&lp, &llms)?;
+            }
+            println!(
+                "render complete: {} items SSR -> {}",
+                atlas.items.len(),
+                hp.display()
+            );
+            Ok(())
+        }
         "validate" => {
             let raw = fs::read_to_string(&data_path)
                 .map_err(|e| AtlasError::Io(format!("{}: {e}", data_path.display())))?;
@@ -298,7 +357,7 @@ fn run() -> Result<(), AtlasError> {
             Ok(())
         }
         _ => {
-            println!("Usage: atlas-sync <sync|inject|validate> --data <models.json> [--html <index.html>] [--date YYYY-MM-DD]");
+            println!("Usage: atlas-sync <sync|render|inject|validate> --data <models.json> [--html <index.html>] [--js <data/models.js>] [--llms <llms.txt>] [--date YYYY-MM-DD]");
             Ok(())
         }
     }
