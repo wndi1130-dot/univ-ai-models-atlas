@@ -17,6 +17,79 @@
     if (t === "기업 연구소") return "corp";
     return "joint";
   }
+  // Characters forbidden in a URL, matched exactly in Rust's url_has_forbidden_char:
+  // ECMAScript \s, C0 controls, DEL/C1 controls, BOM (U+FEFF), and angle brackets.
+  var URL_BAD_CHAR = /[\s\u0000-\u001f\u007f-\u009f\ufeff<>]/;
+  // True when the LAST dot label looks numeric: a non-empty ASCII-digit run
+  // ("999", "123") or a `0x`-prefixed ASCII hex run ("0x7f000001", "0x").
+  function looksNumericLastLabel(label) {
+    if (!label) return false;
+    if (/^[0-9]+$/.test(label)) return true;
+    return label.length >= 2 && label.slice(0, 2).toLowerCase() === "0x" && /^[0-9a-fA-F]*$/.test(label.slice(2));
+  }
+  // Strict canonical four-octet IPv4: 4 labels, each "0" or [1-9][0-9]{0,2} <= 255, no trailing dot.
+  function isStrictIpv4(h) {
+    if (h.charAt(h.length - 1) === ".") return false;
+    var p = h.split(".");
+    if (p.length !== 4) return false;
+    for (var i = 0; i < 4; i++) {
+      if (!/^(?:0|[1-9][0-9]{0,2})$/.test(p[i])) return false;
+      if (parseInt(p[i], 10) > 255) return false;
+    }
+    return true;
+  }
+  // Shared URL-authority contract, mirrored exactly by Rust's `safe_authority`:
+  // 1. only http(s)://; the URL_BAD_CHAR filter rejects \s/C0/DEL-C1/BOM/<>, and
+  //    a bare `%` (or any bad char) is additionally invalid in the host below;
+  // 2. a non-empty authority before /?#, optional userinfo@ stripped at the
+  //    LAST `@`, and a non-empty host+port;
+  // 3. [IPv6] must be accepted by WHATWG `new URL`, optional :port;
+  // 4. a raw `\` anywhere in the authority is rejected; an unbracketed host
+  //    rejects `%`, `\`, `^`, `|`, a second colon and raw brackets; Unicode
+  //    dot lookalikes (U+3002, U+FF0E, U+FF61) are normalized to `.` before
+  //    label inspection, and empty labels (leading dot or `..`) are invalid;
+  //    when the LAST dot label (after stripping ALL trailing dots) looks
+  //    numeric (digits or `0x`-hex) it must be strict IPv4, so `999`,
+  //    `999.999.`, `999.999..`, `010.0.0.1.`, `0x7f000001`, and
+  //    `example.123` are all invalid while `example.org.` stays valid;
+  // 5. a port is "" or decimal digits 0..=65535.
+  function safeUrl(u) {
+    var s = String(u == null ? "" : u);
+    if (!/^https?:\/\//i.test(s)) return "";
+    if (URL_BAD_CHAR.test(s)) return "";
+    // Require a non-empty raw authority so `https:///a` is rejected like Rust
+    // (WHATWG would otherwise parse it as host "a").
+    var auth = /^https?:\/\/([^/?#]*)/i.exec(s);
+    if (!auth || !auth[1]) return "";
+    if (auth[1].indexOf("\\") >= 0) return "";
+    // Strip userinfo at the LAST `@`; the host+port must be non-empty.
+    var at = auth[1].lastIndexOf("@");
+    var hostPort = at >= 0 ? auth[1].slice(at + 1) : auth[1];
+    if (!hostPort) return "";
+    if (hostPort.charAt(0) !== "[") {
+      var host = hostPort.split(":")[0];
+      if (!host || host.indexOf(":") >= 0) return "";
+      if (/[[\]]/.test(host)) return "";
+      if (host.indexOf("%") >= 0) return "";
+      if (/[\\^|]/.test(host)) return "";
+      // Normalize Unicode dot lookalikes (U+3002, U+FF0E, U+FF61) to ASCII `.`
+      // before inspecting labels, then reject empty labels (leading dot or `..`).
+      var normHost = host.replace(/[\u3002\uff0e\uff61]/g, ".");
+      if (normHost.charAt(0) === "." || normHost.indexOf("..") >= 0) return "";
+      var stripped = normHost.replace(/\.+$/, "");
+      if (!stripped) return "";
+      var lastLabel = stripped.slice(stripped.lastIndexOf(".") + 1);
+      if (looksNumericLastLabel(lastLabel) && !isStrictIpv4(host)) return "";
+    }
+    var parsed;
+    try { parsed = new URL(s); } catch (e) { return ""; }
+    if ((parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.hostname) return s;
+    return "";
+  }
+  function linkAttrs(u) {
+    var safe = safeUrl(u);
+    return safe ? ' href="' + esc(safe) + '" target="_blank" rel="noopener"' : "";
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -98,7 +171,7 @@
     try {
       if (window.location.protocol === "file:") return;
       var sp = new URLSearchParams();
-      if (state.q) sp.set("q", state.q);
+      if (state.q.trim()) sp.set("q", state.q);
       if (state.fam !== "all") sp.set("fam", state.fam);
       if (state.cat !== "all") sp.set("cat", state.cat);
       if (state.org !== "all") sp.set("org", state.org);
@@ -122,7 +195,8 @@
   (function () {
     var addedN = items.filter(function (d) { return d.added_in === "2026-11"; }).length;
     var revN = items.filter(function (d) { return d.updated_in === "2026-11"; }).length;
-    document.getElementById("chg-summary").textContent = "신규 +" + addedN + "종 · 갱신 " + revN + "종 · 총 " + items.length + "종 전수 재실측";
+    var tail = (typeof DATA.sync_note === "string" && DATA.sync_note.trim()) ? " (" + DATA.sync_note + ")" : " 전수 재실측";
+    document.getElementById("chg-summary").textContent = "신규 +" + addedN + "종 · 갱신 " + revN + "종 · 총 " + items.length + "종" + tail;
     var c = { uni: 0, inst: 0, corp: 0, joint: 0 };
     items.forEach(function (d) { c[d.orgk]++; });
     var rows = [["대학", c.uni], ["공공·비영리 연구소", c.inst], ["기업 연구소", c.corp], ["공동 개발", c.joint],
@@ -167,7 +241,7 @@
   }).join("");
 
   function isFiltered() {
-    return state.q !== "" || state.fam !== "all" || state.cat !== "all" || state.org !== "all" ||
+    return state.q.trim() !== "" || state.fam !== "all" || state.cat !== "all" || state.org !== "all" ||
       state.upd || state.mit || state.feat || state.w || state.nw;
   }
 
@@ -214,16 +288,20 @@
     if (b == null) return -1;
     return dir * (a < b ? -1 : a > b ? 1 : 0);
   }
+  function cmpName(a, b) {
+    var la = a.name.toLowerCase(), lb = b.name.toLowerCase();
+    return la < lb ? -1 : la > lb ? 1 : a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+  }
   var SORTS = {
     cat: function (a, b) {
-      return a.catIdx - b.catIdx || (b.featured - a.featured) || nullsLast(a.stars, b.stars, -1) || a.name.localeCompare(b.name, "ko");
+      return a.catIdx - b.catIdx || (b.featured - a.featured) || nullsLast(a.stars, b.stars, -1) || cmpName(a, b);
     },
     size_desc: function (a, b) { return nullsLast(a.weights_bytes, b.weights_bytes, -1) || nullsLast(a.stars, b.stars, -1); },
     size_asc: function (a, b) { return nullsLast(a.weights_bytes, b.weights_bytes, 1) || nullsLast(a.stars, b.stars, -1); },
     params_desc: function (a, b) { return nullsLast(a.params, b.params, -1) || nullsLast(a.stars, b.stars, -1); },
     stars_desc: function (a, b) { return nullsLast(a.stars, b.stars, -1); },
     pushed_desc: function (a, b) { return nullsLast(a.pushed, b.pushed, -1); },
-    name_asc: function (a, b) { return a.name.localeCompare(b.name, "ko"); }
+    name_asc: cmpName
   };
 
   /* ---------- table ---------- */
@@ -262,7 +340,9 @@
     if (d.variants && d.variants.length) {
       var li = d.variants.map(function (v) {
         var meta = [v.params_ko, v.size, v.gated ? "신청제" : ""].filter(Boolean).join(" · ");
-        return '<li><a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.id) + "</a><span>" + esc(meta || "—") + "</span></li>";
+        var vUrl = safeUrl(v.url);
+        var vOpen = vUrl ? '<a href="' + esc(vUrl) + '" target="_blank" rel="noopener">' : "<a>";
+        return "<li>" + vOpen + esc(v.id) + "</a><span>" + esc(meta || "—") + "</span></li>";
       }).join("");
       var extraBits = [];
       if (d.n_ckpt) extraBits.push("첫 번째 저장소에 체크포인트 " + d.n_ckpt + "벌, 가중치 합계 " + d.repo_weights_total);
@@ -277,13 +357,13 @@
       if (g.stars != null) bits.push("★ " + g.stars.toLocaleString("ko-KR"));
       if (g.license) bits.push(g.license === "NOASSERTION" ? "라이선스 별도 표기" : g.license);
       var since = g.created_at ? "저장소 개설 " + g.created_at.slice(0, 7) : "";
-      parts.push('<div><h4>코드 저장소</h4><p><a href="' + esc(g.url) + '" target="_blank" rel="noopener">github.com/' + esc(g.full_name) +
+      parts.push('<div><h4>코드 저장소</h4><p><a' + linkAttrs(g.url) + ">github.com/" + esc(g.full_name) +
         '</a><br><span class="mono">' + esc(bits.join(" · ")) + "</span>" + (since ? "<br>" + esc(since) : "") + "</p></div>");
     }
     var memo = [];
     if (d.note) memo.push(esc(d.note));
-    if (d.size_src === "공식 문서" && d.size_ref) memo.push('<a href="' + esc(d.size_ref) + '" target="_blank" rel="noopener">용량 근거</a>');
-    if (d.ref) memo.push('<a href="' + esc(d.ref) + '" target="_blank" rel="noopener">논문·공식 페이지</a>');
+    if (d.size_src === "공식 문서" && safeUrl(d.size_ref)) memo.push("<a" + linkAttrs(d.size_ref) + ">용량 근거</a>");
+    if (safeUrl(d.ref)) memo.push("<a" + linkAttrs(d.ref) + ">논문·공식 페이지</a>");
     if (d.released) memo.push("공개 " + esc(d.released));
     if (memo.length) parts.push("<div><h4>메모</h4><p>" + memo.join(" · ") + "</p></div>");
     return '<div class="dgrid">' + parts.join("") + "</div>";
@@ -349,7 +429,7 @@
   famBox.addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) { state.fam = b.dataset.fam; state.cat = "all"; render(); } });
   orgBox.addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) { state.org = b.dataset.org; render(); } });
   catSel.addEventListener("change", function () { state.cat = catSel.value; if (state.cat !== "all") state.fam = FAM_OF[state.cat] || "pred"; render(); });
-  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value.trim(); render(); });
+  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
   [["t-upd", "upd"], ["t-mit", "mit"], ["t-feat", "feat"], ["t-w", "w"], ["t-new", "nw"]].forEach(function (p) {
     document.getElementById(p[0]).addEventListener("change", function (e) { state[p[1]] = e.target.checked; render(); });
   });

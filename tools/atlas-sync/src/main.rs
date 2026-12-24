@@ -1,11 +1,13 @@
 use atlas_sync::ssr::{render_llms_txt, render_models_js, render_ssr_into_html, SSR_ROWS_START};
 use atlas_sync::{
-    apply_bundle, atomic_write_utf8, inject_json_into_html, sync_atlas, validate_atlas,
-    AdditionsBundle, ApiClient, AtlasError, Clock, GhApiRepo, HfApiModel, RawAtlasData,
+    apply_bundle, atomic_write_bytes, atomic_write_utf8, inject_json_into_html, sync_atlas,
+    validate_atlas, AdditionsBundle, ApiClient, AtlasError, Clock, GhApiRepo, HfApiModel,
+    RawAtlasData,
 };
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -125,6 +127,61 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = if m <= 2 { y + 1 } else { y };
     (y, m as u32, d as u32)
+}
+
+/// Removes `path`, treating `NotFound` as success (file was never created).
+fn remove_if_present(path: &Path) -> Result<(), String> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("remove_file {}: {e}", path.display())),
+    }
+}
+
+/// Writes every `(path, content)` pair only after all contents were produced.
+/// On any write failure, every touched file (including the one that failed) is
+/// restored from its snapshot. Rollback failures are never swallowed: they are
+/// collected and reported together with the original write error.
+fn commit_all(writes: Vec<(PathBuf, String)>) -> Result<(), AtlasError> {
+    // Snapshot originals (None = file did not exist yet) before touching disk.
+    let mut originals: Vec<(PathBuf, Option<Vec<u8>>)> = Vec::with_capacity(writes.len());
+    for (path, _) in &writes {
+        let prev = if path.exists() {
+            Some(fs::read(path).map_err(|e| {
+                AtlasError::Io(format!("preflight read failed {}: {e}", path.display()))
+            })?)
+        } else {
+            None
+        };
+        originals.push((path.clone(), prev));
+    }
+
+    for (idx, (path, content)) in writes.iter().enumerate() {
+        if let Err(write_err) = atomic_write_utf8(path, content) {
+            // Restore from the failed index *down to 0* — the failed target may
+            // already have been altered (e.g. moved to a `.bak` and lost), so it
+            // must be rolled back too, not only the prior successful writes.
+            let mut rollback_errs: Vec<String> = Vec::new();
+            for (prev_path, prev_bytes) in originals[..=idx].iter().rev() {
+                let result = match prev_bytes {
+                    Some(b) => atomic_write_bytes(prev_path, b),
+                    None => remove_if_present(prev_path).map_err(AtlasError::Io),
+                };
+                if let Err(re) = result {
+                    rollback_errs.push(format!("{}: {re}", prev_path.display()));
+                }
+            }
+            if rollback_errs.is_empty() {
+                return Err(write_err);
+            }
+            return Err(AtlasError::Io(format!(
+                "{write_err}; rollback failed for {} file(s): [{}]",
+                rollback_errs.len(),
+                rollback_errs.join("; ")
+            )));
+        }
+    }
+    Ok(())
 }
 
 fn run() -> Result<(), AtlasError> {
@@ -249,11 +306,27 @@ fn run() -> Result<(), AtlasError> {
             };
 
             let report = sync_atlas(&mut atlas, &client, &clock);
+            if report.gh_ok == 0
+                && report.hf_ok == 0
+                && (!report.gh_err.is_empty() || !report.hf_err.is_empty())
+            {
+                for e in &report.gh_err {
+                    eprintln!("  [GH WARN] {e}");
+                }
+                for e in &report.hf_err {
+                    eprintln!("  [HF WARN] {e}");
+                }
+                return Err(AtlasError::Io(
+                    "sync aborted: every network measurement failed; refusing to overwrite data/date"
+                        .to_string(),
+                ));
+            }
             validate_atlas(&atlas)?;
 
+            // Build all outputs in memory first; disk is untouched if any render fails.
             let pretty = serde_json::to_string_pretty(&atlas)
                 .map_err(|e| AtlasError::Json(e.to_string()))?;
-            atomic_write_utf8(&data_path, &pretty)?;
+            let mut writes: Vec<(PathBuf, String)> = vec![(data_path.clone(), pretty)];
 
             if let Some(hp) = html_path {
                 let html = fs::read_to_string(&hp)
@@ -265,16 +338,15 @@ fn run() -> Result<(), AtlasError> {
                         .map_err(|e| AtlasError::Json(e.to_string()))?;
                     inject_json_into_html(&html, &compact)?
                 };
-                atomic_write_utf8(&hp, &updated)?;
+                writes.push((hp, updated));
             }
             if let Some(jp) = js_path {
-                let js = render_models_js(&atlas)?;
-                atomic_write_utf8(&jp, &js)?;
+                writes.push((jp, render_models_js(&atlas)?));
             }
             if let Some(lp) = llms_path {
-                let llms = render_llms_txt(&atlas);
-                atomic_write_utf8(&lp, &llms)?;
+                writes.push((lp, render_llms_txt(&atlas)));
             }
+            commit_all(writes)?;
 
             println!(
                 "sync complete: {} items | gh_ok={} gh_err={} | hf_ok={} hf_err={} | measured={}",
@@ -327,15 +399,14 @@ fn run() -> Result<(), AtlasError> {
             let html = fs::read_to_string(&hp)
                 .map_err(|e| AtlasError::Io(format!("{}: {e}", hp.display())))?;
             let updated = render_ssr_into_html(&html, &atlas)?;
-            atomic_write_utf8(&hp, &updated)?;
+            let mut writes: Vec<(PathBuf, String)> = vec![(hp.clone(), updated)];
             if let Some(jp) = js_path {
-                let js = render_models_js(&atlas)?;
-                atomic_write_utf8(&jp, &js)?;
+                writes.push((jp, render_models_js(&atlas)?));
             }
             if let Some(lp) = llms_path {
-                let llms = render_llms_txt(&atlas);
-                atomic_write_utf8(&lp, &llms)?;
+                writes.push((lp, render_llms_txt(&atlas)));
             }
+            commit_all(writes)?;
             println!(
                 "render complete: {} items SSR -> {}",
                 atlas.items.len(),

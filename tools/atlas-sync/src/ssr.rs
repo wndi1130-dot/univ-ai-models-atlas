@@ -1,4 +1,7 @@
-use crate::{AtlasError, RawAtlasData, RawModelItem, VALID_CATEGORIES};
+use crate::{
+    escape_script_payload, is_safe_http_url, AtlasError, RawAtlasData, RawModelItem,
+    VALID_CATEGORIES,
+};
 use std::collections::HashMap;
 
 pub const SSR_JSONLD_START: &str = "<!-- SSR:JSONLD:START -->";
@@ -15,6 +18,10 @@ pub const SSR_ROWS_START: &str = "<!-- SSR:ROWS:START -->";
 pub const SSR_ROWS_END: &str = "<!-- SSR:ROWS:END -->";
 pub const SSR_COLOPHON_COUNT_START: &str = "<!-- SSR:COLOPHON_COUNT:START -->";
 pub const SSR_COLOPHON_COUNT_END: &str = "<!-- SSR:COLOPHON_COUNT:END -->";
+pub const SSR_EYEBROW_DATE_START: &str = "<!-- SSR:EYEBROW_DATE:START -->";
+pub const SSR_EYEBROW_DATE_END: &str = "<!-- SSR:EYEBROW_DATE:END -->";
+pub const SSR_COLOPHON_DATE_START: &str = "<!-- SSR:COLOPHON_DATE:START -->";
+pub const SSR_COLOPHON_DATE_END: &str = "<!-- SSR:COLOPHON_DATE:END -->";
 
 const TIERS: &[&str] = &[
     "노트북 CPU",
@@ -60,6 +67,21 @@ fn org_key(org_type: &str) -> &'static str {
     } else {
         "joint"
     }
+}
+
+/// First safe http(s) URL a crawler can follow from a static row, mirroring the
+/// client-side detail view order: GitHub repo, reference page, then HF variant.
+fn primary_url(d: &RawModelItem) -> Option<&str> {
+    d.gh.as_ref()
+        .map(|g| g.url.as_str())
+        .filter(|u| is_safe_http_url(u))
+        .or_else(|| d.ref_url.as_deref().filter(|u| is_safe_http_url(u)))
+        .or_else(|| {
+            d.variants
+                .iter()
+                .map(|v| v.url.as_str())
+                .find(|u| is_safe_http_url(u))
+        })
 }
 
 fn src_short(src: &str) -> &str {
@@ -274,7 +296,7 @@ pub fn render_jsonld_graph(atlas: &RawAtlasData) -> Result<String, AtlasError> {
         ]
     });
     let serialized = serde_json::to_string(&graph).map_err(|e| AtlasError::Json(e.to_string()))?;
-    let safe = serialized.replace("</", "<\\/");
+    let safe = escape_script_payload(&serialized);
     Ok(format!(
         "<script type=\"application/ld+json\">{safe}</script>"
     ))
@@ -317,7 +339,13 @@ pub fn render_ssr_into_html(html: &str, atlas: &RawAtlasData) -> Result<String, 
         "<dt>대학</dt><dd>{uni}종</dd><dt>공공·비영리 연구소</dt><dd>{inst}종</dd><dt>기업 연구소</dt><dd>{corp}종</dd><dt>공동 개발</dt><dd>{joint}종</dd><dt>MIT 개발·공동개발</dt><dd>{mit_n}종</dd><dt>11월판 신규·갱신</dt><dd>{}종</dd><dt>모델 파일 용량 확인</dt><dd>{weights_n}종</dd>",
         added_n + rev_n
     );
-    let chg_summary = format!("신규 +{added_n}종 · 갱신 {rev_n}종 · 총 {total}종 전수 재실측");
+    let chg_summary = match atlas.sync_note.as_deref().filter(|s| !s.trim().is_empty()) {
+        Some(note) => format!(
+            "신규 +{added_n}종 · 갱신 {rev_n}종 · 총 {total}종 ({})",
+            esc_html(note)
+        ),
+        None => format!("신규 +{added_n}종 · 갱신 {rev_n}종 · 총 {total}종 전수 재실측"),
+    };
     let count_str = format!("{total} / {total}종");
 
     // Sort indices in the exact default `cat` order used by assets/atlas.js
@@ -343,7 +371,16 @@ pub fn render_ssr_into_html(html: &str, atlas: &RawAtlasData) -> Result<String, 
                 (None, Some(_)) => std::cmp::Ordering::Greater,
                 (None, None) => std::cmp::Ordering::Equal,
             })
-            .then_with(|| a.name.cmp(&b.name))
+            .then_with(|| {
+                // Compare in UTF-16 code units so SSR order matches JS's `<`
+                // on strings (Rust's `str::cmp` is UTF-8 byte order, which
+                // disagrees on BMP vs. supplementary-plane characters).
+                let la = a.name.to_lowercase();
+                let lb = b.name.to_lowercase();
+                la.encode_utf16()
+                    .cmp(lb.encode_utf16())
+                    .then_with(|| a.name.encode_utf16().cmp(b.name.encode_utf16()))
+            })
     });
 
     let mut cat_counts: HashMap<&str, usize> = HashMap::new();
@@ -364,9 +401,16 @@ pub fn render_ssr_into_html(html: &str, atlas: &RawAtlasData) -> Result<String, 
             ));
         }
 
+        let name_html = match primary_url(d) {
+            Some(u) => format!(
+                "<a href=\"{}\" target=\"_blank\" rel=\"noopener\">{}</a>",
+                esc_html(u),
+                esc_html(&d.name)
+            ),
+            None => esc_html(&d.name),
+        };
         let name_cell = format!(
-            "<div class=\"name\">{}</div><div class=\"org\">{}</div>{}",
-            esc_html(&d.name),
+            "<div class=\"name\">{name_html}</div><div class=\"org\">{}</div>{}",
             esc_html(&d.org),
             render_badges(d)
         );
@@ -376,12 +420,12 @@ pub fn render_ssr_into_html(html: &str, atlas: &RawAtlasData) -> Result<String, 
             None => "<span class=\"muted\">—</span>".to_string(),
         };
         let pushed_cell = match d.gh.as_ref().and_then(|g| g.pushed_at.as_deref()) {
-            Some(p) => esc_html(&p[..p.len().min(10)]),
+            Some(p) => esc_html(&p.chars().take(10).collect::<String>()),
             None => "<span class=\"muted\">—</span>".to_string(),
         };
 
         rows_html.push_str(&format!(
-            "<tr class=\"row\" id=\"m-{orig_i}\" data-i=\"{orig_i}\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"d-{orig_i}\"><td class=\"c-name\">{name_cell}</td><td class=\"c-cat\"><span class=\"cat\"><i style=\"background:var(--{fam})\"></i>{}</span></td><td class=\"c-use\">{}</td><td class=\"num\" data-label=\"파라미터\">{}</td><td class=\"num\" data-label=\"모델 파일\">{}</td><td data-label=\"실행 규모\">{}</td><td class=\"num\" data-label=\"GitHub ★\">{stars_cell}</td><td class=\"num\" data-label=\"최근 커밋\">{pushed_cell}</td></tr>",
+            "<tr class=\"row\" id=\"m-{orig_i}\" data-i=\"{orig_i}\"><td class=\"c-name\">{name_cell}</td><td class=\"c-cat\"><span class=\"cat\"><i style=\"background:var(--{fam})\"></i>{}</span></td><td class=\"c-use\">{}</td><td class=\"num\" data-label=\"파라미터\">{}</td><td class=\"num\" data-label=\"모델 파일\">{}</td><td data-label=\"실행 규모\">{}</td><td class=\"num\" data-label=\"GitHub ★\">{stars_cell}</td><td class=\"num\" data-label=\"최근 커밋\">{pushed_cell}</td></tr>",
             esc_html(&d.category),
             esc_html(&d.use_desc),
             render_params_cell(d),
@@ -405,14 +449,64 @@ pub fn render_ssr_into_html(html: &str, atlas: &RawAtlasData) -> Result<String, 
         SSR_COLOPHON_COUNT_END,
         &total.to_string(),
     )?;
+    out = replace_marker_region(
+        &out,
+        SSR_EYEBROW_DATE_START,
+        SSR_EYEBROW_DATE_END,
+        &esc_html(&atlas.measured),
+    )?;
+    out = replace_marker_region(
+        &out,
+        SSR_COLOPHON_DATE_START,
+        SSR_COLOPHON_DATE_END,
+        &esc_html(&atlas.measured),
+    )?;
     Ok(out)
 }
 
 /// Emits external JS data script so index.html contains zero inline data bloat while remaining file:// compatible.
 pub fn render_models_js(atlas: &RawAtlasData) -> Result<String, AtlasError> {
     let compact = serde_json::to_string(atlas).map_err(|e| AtlasError::Json(e.to_string()))?;
-    let safe = compact.replace("</", "<\\/");
+    let safe = escape_script_payload(&compact);
     Ok(format!("window.__ATLAS_DATA__ = {safe};\n"))
+}
+
+/// Escapes Markdown link-text specials (backslash first so it cannot neutralise
+/// the escapes we add) and flattens newlines into spaces.
+fn md_text(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '[' => out.push_str("\\["),
+            ']' => out.push_str("\\]"),
+            '(' => out.push_str("\\("),
+            ')' => out.push_str("\\)"),
+            '*' => out.push_str("\\*"),
+            '_' => out.push_str("\\_"),
+            '`' => out.push_str("\\`"),
+            '<' => out.push_str("\\<"),
+            '>' => out.push_str("\\>"),
+            '#' => out.push_str("\\#"),
+            '!' => out.push_str("\\!"),
+            '|' => out.push_str("\\|"),
+            '\n' | '\r' => out.push(' '),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Wraps an already-safe URL in angle brackets so parentheses/spaces can never
+/// break the Markdown destination. Unsafe URLs fall back to the canonical site.
+/// `is_safe_http_url` already rejects `<`, `>`, whitespace and control chars, so
+/// the raw characters are preserved losslessly (no `%28`/`%29` mutation).
+fn md_url(u: &str) -> String {
+    if is_safe_http_url(u) && !u.contains('<') && !u.contains('>') {
+        format!("<{u}>")
+    } else {
+        "<https://wndi1130-dot.github.io/univ-ai-models-atlas/>".to_string()
+    }
 }
 
 /// Deterministically compiles an llms.txt v2.1 agent index from data/models.json (single source of truth).
@@ -420,11 +514,19 @@ pub fn render_llms_txt(atlas: &RawAtlasData) -> String {
     let base = "https://wndi1130-dot.github.io/univ-ai-models-atlas";
     let mut md = String::new();
     md.push_str("# 대학·연구소 AI 모델 도감 (Open-Source University & Lab AI Models Atlas)\n");
+    let sync_note = atlas.sync_note.as_deref().filter(|s| !s.trim().is_empty());
     md.push_str(&format!(
-        "> MIT·KAIST·스탠퍼드 등 세계 대학·공공연구소·기업 연구소가 GitHub·Hugging Face에 공개한 오픈소스 AI 모델 {}종의 용도, 파라미터 수, 모델 파일 용량, 실행 규모, GitHub 별 수와 최근 커밋을 공개 API로 실측한 도감 (실측 기준일: {}).\n\n",
+        "> MIT·KAIST·스탠퍼드 등 세계 대학·공공연구소·기업 연구소가 GitHub·Hugging Face에 공개한 오픈소스 AI 모델 {}종의 용도, 파라미터 수, 모델 파일 용량, 실행 규모, GitHub 별 수와 최근 커밋을 공개 API로 실측한 도감 (실측 기준일: {}).\n",
         atlas.items.len(),
         atlas.measured
     ));
+    match sync_note {
+        Some(note) => md.push_str(&format!(
+            ">\n> 주의 — 이번 갱신은 완전한 전수 재실측이 아닙니다: {} (일부 항목은 직전 실측값을 유지).\n\n",
+            md_text(note)
+        )),
+        None => md.push('\n'),
+    }
     md.push_str("## Canonical Sources\n");
     md.push_str(&format!(
         "- [대학·연구소 AI 모델 도감 웹 페이지]({base}/): 전체 {}종 사전 렌더링 HTML 테이블 및 인터랙티브 필터\n",
@@ -452,7 +554,12 @@ pub fn render_llms_txt(atlas: &RawAtlasData) -> String {
             let params = d.params_ko.as_deref().unwrap_or("—");
             md.push_str(&format!(
                 "- [{}]({}): {} — 파라미터 {}, 용량 {}, {}\n",
-                d.name, repo_link, d.org, params, size, d.use_desc
+                md_text(&d.name),
+                md_url(repo_link),
+                md_text(&d.org),
+                md_text(params),
+                md_text(size),
+                md_text(&d.use_desc)
             ));
         }
     }
@@ -470,6 +577,7 @@ mod tests {
             measured: "2026-11-29".to_string(),
             prev_measured: Some("2026-09-11".to_string()),
             version: Some("2026-11".to_string()),
+            sync_note: None,
             items: vec![RawModelItem {
                 name: "KORMo-10B".to_string(),
                 category: "범용 AI 도구·경량화".to_string(),
@@ -512,15 +620,214 @@ mod tests {
             }],
         };
 
-        let tpl = format!(
-            "{SSR_JSONLD_START}{SSR_JSONLD_END}{SSR_NTOTAL_START}{SSR_NTOTAL_END}{SSR_FACTS_START}{SSR_FACTS_END}{SSR_CHGSUM_START}{SSR_CHGSUM_END}{SSR_COUNT_START}{SSR_COUNT_END}{SSR_ROWS_START}{SSR_ROWS_END}{SSR_COLOPHON_COUNT_START}{SSR_COLOPHON_COUNT_END}"
-        );
-        let rendered = render_ssr_into_html(&tpl, &atlas).expect("ssr ok");
+        let rendered = render_ssr_into_html(&full_tpl(), &atlas).expect("ssr ok");
         assert!(rendered.contains("KORMo-10B"));
         assert!(rendered.contains("KAIST"));
         assert!(rendered.contains("application/ld+json"));
+        // Both date markers must be synchronized to `atlas.measured`.
+        assert!(rendered.contains(&format!(
+            "{SSR_EYEBROW_DATE_START}2026-11-29{SSR_EYEBROW_DATE_END}"
+        )));
+        assert!(rendered.contains(&format!(
+            "{SSR_COLOPHON_DATE_START}2026-11-29{SSR_COLOPHON_DATE_END}"
+        )));
+        assert!(!rendered.contains("2026-09-11"), "{rendered}");
         let llms = render_llms_txt(&atlas);
         assert!(llms.contains("KORMo-10B"));
         assert!(llms.contains("2026-11-29"));
+    }
+
+    fn item(name: &str, org: &str) -> RawModelItem {
+        RawModelItem {
+            name: name.to_string(),
+            category: "범용 AI 도구·경량화".to_string(),
+            org: org.to_string(),
+            org_type: "대학".to_string(),
+            use_desc: "설명 [대괄호] (괄호)\n둘째 줄".to_string(),
+            is_mit: false,
+            featured: true,
+            is_new: false,
+            added_in: None,
+            updated_in: None,
+            released: None,
+            note: None,
+            ref_url: None,
+            gh: Some(GhInfo {
+                full_name: "x/y".to_string(),
+                url: "https://github.com/x/y".to_string(),
+                stars: Some(0),
+                repo_kb: None,
+                license: None,
+                pushed_at: Some("2026-11-28T00:00:00Z".to_string()),
+                created_at: None,
+                archived: false,
+            }),
+            params: None,
+            params_ko: None,
+            params_src: None,
+            weights_bytes: None,
+            weights: None,
+            size_src: None,
+            size_ref: None,
+            repo_weights_total: None,
+            n_ckpt: None,
+            pipeline: false,
+            variants: Vec::new(),
+            variant_range: None,
+            hf_downloads: None,
+            gated: false,
+            tier: None,
+        }
+    }
+
+    /// Template containing every marker `render_ssr_into_html` must replace.
+    fn full_tpl() -> String {
+        format!(
+            "{SSR_JSONLD_START}{SSR_JSONLD_END}{SSR_NTOTAL_START}{SSR_NTOTAL_END}{SSR_FACTS_START}{SSR_FACTS_END}{SSR_CHGSUM_START}{SSR_CHGSUM_END}{SSR_COUNT_START}{SSR_COUNT_END}{SSR_ROWS_START}{SSR_ROWS_END}{SSR_COLOPHON_COUNT_START}{SSR_COLOPHON_COUNT_END}{SSR_EYEBROW_DATE_START}2026-09-11{SSR_EYEBROW_DATE_END}{SSR_COLOPHON_DATE_START}2026-09-11{SSR_COLOPHON_DATE_END}"
+        )
+    }
+
+    #[test]
+    fn ssr_pushed_at_multibyte_prefix_does_not_panic() {
+        let mut it = item("멀티바이트모델", "서울대");
+        it.gh.as_mut().unwrap().pushed_at = Some("2026년 11월 29일 갱신".to_string());
+        let tpl = full_tpl();
+        let rendered = render_ssr_into_html(&tpl, &atlas_of(vec![it])).expect("ssr ok");
+        assert!(rendered.contains("멀티바이트모델"));
+        assert!(rendered.contains("2026년 11월"));
+    }
+
+    #[test]
+    fn llms_escapes_markdown_specials_and_newlines() {
+        let atlas = atlas_of(vec![item("모델 [A] (B)", "대학 (C)")]);
+        let llms = render_llms_txt(&atlas);
+        assert!(llms.contains("모델 \\[A\\] \\(B\\)"), "{llms}");
+        assert!(llms.contains("대학 \\(C\\)"));
+        assert!(llms.contains("\\[대괄호\\] \\(괄호\\) 둘째 줄"));
+        assert!(!llms.contains("(B)](https://github.com/x/y)"));
+    }
+
+    #[test]
+    fn ssr_name_cell_links_only_to_safe_absolute_urls() {
+        let tpl = full_tpl();
+        let linked = render_ssr_into_html(&tpl, &atlas_of(vec![item("링크모델", "서울대")]))
+            .expect("ssr ok");
+        assert!(
+            linked.contains(
+                "<div class=\"name\"><a href=\"https://github.com/x/y\" target=\"_blank\" rel=\"noopener\">링크모델</a></div>"
+            ),
+            "{linked}"
+        );
+
+        let mut unsafe_it = item("위험모델", "서울대");
+        unsafe_it.gh = None;
+        unsafe_it.ref_url = Some("javascript:alert(1)".to_string());
+        let bare = render_ssr_into_html(&tpl, &atlas_of(vec![unsafe_it])).expect("ssr ok");
+        assert!(
+            bare.contains("<div class=\"name\">위험모델</div>"),
+            "{bare}"
+        );
+    }
+
+    #[test]
+    fn ssr_default_name_order_is_ascii_lowercase_first() {
+        let atlas = atlas_of(vec![item("beta-model", "A"), item("Alpha-model", "B")]);
+        let tpl = full_tpl();
+        let rendered = render_ssr_into_html(&tpl, &atlas).expect("ssr ok");
+        let alpha = rendered.find("Alpha-model").unwrap();
+        let beta = rendered.find("beta-model").unwrap();
+        assert!(alpha < beta, "lowercase-insensitive order expected");
+    }
+
+    #[test]
+    fn ssr_sort_uses_utf16_code_units_like_js() {
+        // JS compares UTF-16 code units: 0xD83D (surrogate of U+1F600) < 0xE000,
+        // so the emoji name sorts first. UTF-8 byte order would invert this.
+        let atlas = atlas_of(vec![
+            item("\u{E000}Model", "A"),
+            item("\u{1F600}Model", "B"),
+        ]);
+        let rendered = render_ssr_into_html(&full_tpl(), &atlas).expect("ssr ok");
+        let emoji = rendered.find("\u{1F600}Model").unwrap();
+        let bmp = rendered.find("\u{E000}Model").unwrap();
+        assert!(emoji < bmp, "UTF-16 order must match JS: emoji first");
+
+        // Document why Rust's native `str::cmp` (UTF-8 / scalar order) disagrees:
+        // in UTF-16 the emoji's leading surrogate 0xD83D precedes 0xE000.
+        assert_eq!(
+            "\u{1F600}".encode_utf16().next(),
+            Some(0xD83D),
+            "surrogate must precede U+E000 in UTF-16"
+        );
+        // The leading surrogate is 0xD83D, numerically below U+E000 (0xE000),
+        // which is why UTF-16 ordering — and therefore JS `<` — puts it first.
+        let emoji_units = "\u{1F600}Model".encode_utf16().collect::<Vec<_>>();
+        let bmp_units = "\u{E000}Model".encode_utf16().collect::<Vec<_>>();
+        assert!(emoji_units < bmp_units);
+    }
+
+    #[test]
+    fn ssr_partial_sync_note_replaces_full_remediation_claim() {
+        let mut atlas = atlas_of(vec![item("부분모델", "서울대")]);
+        atlas.sync_note = Some("부분 실패: GH 오류 3건 · HF 오류 5건".to_string());
+        let rendered = render_ssr_into_html(&full_tpl(), &atlas).expect("ssr ok");
+        assert!(!rendered.contains("전수 재실측"), "{rendered}");
+        assert!(rendered.contains("부분 실패: GH 오류 3건 · HF 오류 5건"));
+        assert!(rendered.contains("총 1종 ("));
+
+        let llms = render_llms_txt(&atlas);
+        assert!(
+            llms.contains("완전한 전수 재실측이 아닙니다"),
+            "partial-sync note missing from llms header: {llms}"
+        );
+        assert!(llms.contains("GH 오류 3건"));
+
+        // Blank notes are treated as absent.
+        atlas.sync_note = Some("   ".to_string());
+        let clean = render_ssr_into_html(&full_tpl(), &atlas).expect("ssr ok");
+        assert!(clean.contains("전수 재실측"));
+    }
+
+    #[test]
+    fn md_text_escapes_backslash_first_and_all_specials() {
+        assert_eq!(md_text("A\\]B"), "A\\\\\\]B");
+        assert_eq!(md_text("*_`<>#!|"), "\\*\\_\\`\\<\\>\\#\\!\\|".to_string());
+        // Backslash escaping means a literal `\]` cannot unescape the bracket.
+        assert_eq!(md_text("]"), "\\]");
+    }
+
+    #[test]
+    fn md_url_preserves_parentheses_in_angle_brackets() {
+        assert_eq!(
+            md_url("https://example.org/a(b)"),
+            "<https://example.org/a(b)>"
+        );
+        assert!(!md_url("https://example.org/a(b)").contains("%28"));
+        assert_eq!(
+            md_url("https://example.org/a b"),
+            "<https://wndi1130-dot.github.io/univ-ai-models-atlas/>"
+        );
+        assert_eq!(
+            md_url("javascript:alert(1)"),
+            "<https://wndi1130-dot.github.io/univ-ai-models-atlas/>"
+        );
+
+        let mut it = item("괄호모델", "서울대");
+        it.gh.as_mut().unwrap().url = "https://example.org/a(b)".to_string();
+        let llms = render_llms_txt(&atlas_of(vec![it]));
+        assert!(
+            llms.contains("](<https://example.org/a(b)>):"),
+            "lossless angle-bracket destination expected: {llms}"
+        );
+    }
+
+    fn atlas_of(items: Vec<RawModelItem>) -> RawAtlasData {
+        RawAtlasData {
+            measured: "2026-11-29".to_string(),
+            prev_measured: None,
+            version: None,
+            sync_note: None,
+            items,
+        }
     }
 }
