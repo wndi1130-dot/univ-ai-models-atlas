@@ -71,8 +71,10 @@ fn org_key(org_type: &str) -> &'static str {
 
 /// First safe http(s) URL a crawler can follow from a static row, mirroring the
 /// client-side detail view order: GitHub repo, reference page, then HF variant.
+/// A repository that is gone is skipped so the name never leads to a 404.
 fn primary_url(d: &RawModelItem) -> Option<&str> {
     d.gh.as_ref()
+        .filter(|g| !g.gone)
         .map(|g| g.url.as_str())
         .filter(|u| is_safe_http_url(u))
         .or_else(|| d.ref_url.as_deref().filter(|u| is_safe_http_url(u)))
@@ -161,6 +163,9 @@ fn render_badges(d: &RawModelItem) -> String {
     }
     if d.gh.as_ref().map(|g| g.archived).unwrap_or(false) {
         out.push("<span class=\"b\" title=\"저장소가 보관 처리되어 더 이상 갱신되지 않음\">보관됨</span>");
+    }
+    if d.gh.as_ref().map(|g| g.gone).unwrap_or(false) {
+        out.push("<span class=\"b\" title=\"GitHub 저장소가 열리지 않음(404). 별과 날짜는 마지막으로 잰 값\">저장소 닫힘</span>");
     }
     if out.is_empty() {
         String::new()
@@ -601,6 +606,7 @@ mod tests {
                     pushed_at: Some("2026-11-28T00:00:00Z".to_string()),
                     created_at: Some("2026-10-01T00:00:00Z".to_string()),
                     archived: false,
+                    gone: false,
                 }),
                 params: Some(10_000_000_000),
                 params_ko: Some("100억".to_string()),
@@ -661,6 +667,7 @@ mod tests {
                 pushed_at: Some("2026-11-28T00:00:00Z".to_string()),
                 created_at: None,
                 archived: false,
+                gone: false,
             }),
             params: None,
             params_ko: None,
@@ -725,6 +732,36 @@ mod tests {
         let bare = render_ssr_into_html(&tpl, &atlas_of(vec![unsafe_it])).expect("ssr ok");
         assert!(
             bare.contains("<div class=\"name\">위험모델</div>"),
+            "{bare}"
+        );
+    }
+
+    #[test]
+    fn ssr_name_cell_skips_a_repo_that_is_gone() {
+        let tpl = full_tpl();
+        let mut it = item("닫힌모델", "서울대");
+        it.gh.as_mut().unwrap().gone = true;
+        it.variants = vec![crate::Variant {
+            id: "x/y".to_string(),
+            url: "https://huggingface.co/x/y".to_string(),
+            params_ko: None,
+            size: None,
+            bytes: None,
+            gated: false,
+        }];
+        let html = render_ssr_into_html(&tpl, &atlas_of(vec![it.clone()])).expect("ssr ok");
+        assert!(
+            html.contains("<a href=\"https://huggingface.co/x/y\""),
+            "{html}"
+        );
+        assert!(!html.contains("href=\"https://github.com/x/y\""));
+        assert!(html.contains("저장소 닫힘"));
+
+        // With nothing else to link to, the name is plain text.
+        it.variants.clear();
+        let bare = render_ssr_into_html(&tpl, &atlas_of(vec![it])).expect("ssr ok");
+        assert!(
+            bare.contains("<div class=\"name\">닫힌모델</div>"),
             "{bare}"
         );
     }
