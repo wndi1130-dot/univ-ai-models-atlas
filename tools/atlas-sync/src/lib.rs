@@ -158,6 +158,10 @@ pub struct GhInfo {
     pub created_at: Option<String>,
     #[serde(default)]
     pub archived: bool,
+    /// The repository answered 404 at the last sync, so nothing may link to it.
+    /// Stars and dates stay as the last known values.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub gone: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -638,6 +642,7 @@ pub fn apply_github_update(item: &mut RawModelItem, api: &GhApiRepo) {
         pushed_at: api.pushed_at.clone(),
         created_at: api.created_at.clone(),
         archived: api.archived,
+        gone: false,
     });
 }
 
@@ -1378,13 +1383,23 @@ pub struct SyncReport {
     pub hf_err: Vec<String>,
 }
 
+fn is_not_found(e: &AtlasError) -> bool {
+    matches!(
+        e,
+        AtlasError::Http {
+            status: Some(404),
+            ..
+        }
+    )
+}
+
 /// Sync all items against GitHub & Hugging Face APIs using injected `ApiClient` & `Clock`.
 pub fn sync_atlas(
     data: &mut RawAtlasData,
     client: &dyn ApiClient,
     clock: &dyn Clock,
 ) -> SyncReport {
-    let mut gh_cache: HashMap<String, Result<GhApiRepo, String>> = HashMap::new();
+    let mut gh_cache: HashMap<String, Result<GhApiRepo, (bool, String)>> = HashMap::new();
     let mut hf_cache: HashMap<String, Result<HfMeasurement, String>> = HashMap::new();
     let mut gh_ok = 0usize;
     let mut gh_err = Vec::new();
@@ -1397,14 +1412,19 @@ pub fn sync_atlas(
             let res = gh_cache.entry(key).or_insert_with(|| {
                 client
                     .fetch_github_repo(&gh.full_name)
-                    .map_err(|e| e.to_string())
+                    .map_err(|e| (is_not_found(&e), e.to_string()))
             });
             match res {
                 Ok(api_repo) => {
                     apply_github_update(item, api_repo);
                     gh_ok += 1;
                 }
-                Err(msg) => {
+                Err((not_found, msg)) => {
+                    // Only a definite 404 closes the link. A rate limit or a
+                    // network failure says nothing about the repository.
+                    if let Some(g) = item.gh.as_mut().filter(|_| *not_found) {
+                        g.gone = true;
+                    }
                     gh_err.push(format!("{} ({}): {}", item.name, gh.full_name, msg));
                 }
             }
@@ -1509,6 +1529,20 @@ mod tests {
                     message: "not found".to_string(),
                 })
         }
+    }
+
+    #[test]
+    fn only_a_definite_404_counts_as_gone() {
+        let http = |status| AtlasError::Http {
+            url: String::new(),
+            status,
+            message: String::new(),
+        };
+        assert!(is_not_found(&http(Some(404))));
+        for status in [None, Some(403), Some(429), Some(500), Some(503)] {
+            assert!(!is_not_found(&http(status)), "{status:?}");
+        }
+        assert!(!is_not_found(&AtlasError::Io("timeout".to_string())));
     }
 
     #[test]
@@ -1665,6 +1699,7 @@ mod tests {
                         pushed_at: None,
                         created_at: None,
                         archived: false,
+                        gone: false,
                     }),
                     params: None,
                     params_ko: None,
@@ -1723,6 +1758,7 @@ mod tests {
                         pushed_at: None,
                         created_at: None,
                         archived: false,
+                        gone: false,
                     }),
                     params: None,
                     params_ko: None,
@@ -1795,6 +1831,9 @@ mod tests {
         assert_eq!(atlas.items[0].params_ko.as_deref(), Some("274억"));
         // Failed item keeps its existing fallback stars and official doc weights
         assert_eq!(atlas.items[1].gh.as_ref().and_then(|g| g.stars), Some(99));
+        // ...but a definite 404 closes its link, and only its link.
+        assert!(atlas.items[1].gh.as_ref().unwrap().gone);
+        assert!(!atlas.items[0].gh.as_ref().unwrap().gone);
         assert!(validate_atlas(&atlas).is_ok());
     }
 
@@ -1857,6 +1896,7 @@ mod tests {
                 pushed_at: None,
                 created_at: None,
                 archived: false,
+                gone: false,
             }),
             params: None,
             params_ko: None,

@@ -314,6 +314,7 @@
     if (d.is_new && d.added_in !== "2026-11" && d.updated_in !== "2026-11") out.push('<span class="b" title="2025년 하반기 이후 공개·개정">신규</span>');
     if (d.gated) out.push('<span class="b" title="Hugging Face에서 이용 신청 후 내려받기">신청제</span>');
     if (d.gh && d.gh.archived) out.push('<span class="b" title="저장소가 보관 처리되어 더 이상 갱신되지 않음">보관됨</span>');
+    if (d.gh && d.gh.gone) out.push('<span class="b" title="GitHub 저장소가 열리지 않음(404). 별과 날짜는 마지막으로 잰 값">저장소 닫힘</span>');
     return out.length ? '<div class="badges">' + out.join("") + "</div>" : "";
   }
   function paramsCell(d) {
@@ -357,8 +358,8 @@
       if (g.stars != null) bits.push("★ " + g.stars.toLocaleString("ko-KR"));
       if (g.license) bits.push(g.license === "NOASSERTION" ? "라이선스 별도 표기" : g.license);
       var since = g.created_at ? "저장소 개설 " + g.created_at.slice(0, 7) : "";
-      parts.push('<div><h4>코드 저장소</h4><p><a' + linkAttrs(g.url) + ">github.com/" + esc(g.full_name) +
-        '</a><br><span class="mono">' + esc(bits.join(" · ")) + "</span>" + (since ? "<br>" + esc(since) : "") + "</p></div>");
+      parts.push('<div><h4>코드 저장소</h4><p>' + (g.gone ? "<span>" : "<a" + linkAttrs(g.url) + ">") + "github.com/" + esc(g.full_name) +
+        (g.gone ? "</span> · 지금은 열리지 않아요" : "</a>") + '<br><span class="mono">' + esc(bits.join(" · ")) + "</span>" + (since ? "<br>" + esc(since) : "") + "</p></div>");
     }
     var memo = [];
     if (d.note) memo.push(esc(d.note));
