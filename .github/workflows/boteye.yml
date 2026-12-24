@@ -13,10 +13,10 @@ jobs:
     name: Atlas Sync Tests & BotEye Non-JS Gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install stable Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           components: rustfmt, clippy
 
@@ -27,8 +27,20 @@ jobs:
           cargo test --manifest-path tools/atlas-sync/Cargo.toml
           cargo run --manifest-path tools/atlas-sync/Cargo.toml -- validate --data data/models.json
 
+      - name: Verify SSR artifacts are reproducible from data
+        run: |
+          cargo run --manifest-path tools/atlas-sync/Cargo.toml -- render --data data/models.json --html index.html --js data/models.js --llms llms.txt
+          git diff --exit-code index.html data/models.js llms.txt
+
+      - name: Verify Rust<->JS URL authority parity
+        run: |
+          node --check assets/atlas.js
+          node --check data/models.js
+          node --check tools/url_parity_check.mjs
+          node tools/url_parity_check.mjs
+
       - name: Run BotEye Deterministic AI Crawler Reachability Gate
-        uses: wndi1130-dot/boteye/action@main
+        uses: wndi1130-dot/boteye/action@65099d473c53c915a723d208782406f37441c8ee
         with:
           target: ./index.html
           expect: |
