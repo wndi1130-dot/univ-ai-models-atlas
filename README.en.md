@@ -75,6 +75,6 @@ flowchart LR
 
 ## License
 
-No license has been chosen for this repository yet. Each model follows its own license, recorded in `gh.license` in `data/models.json` and in its original repository.
+The atlas text and code are under the [MIT License](LICENSE). Each model follows its own license, recorded in `gh.license` in `data/models.json` and in its original repository.
 
 <sub>Made by [Gwijebi](https://wndi1130-dot.github.io/).</sub>
