@@ -278,6 +278,7 @@ fn run() -> Result<(), AtlasError> {
             let bundle: AdditionsBundle =
                 serde_json::from_str(&raw_bundle).map_err(|e| AtlasError::Json(e.to_string()))?;
             let (patched, added) = apply_bundle(&mut atlas, &bundle)?;
+            validate_atlas(&atlas)?;
             let pretty = serde_json::to_string_pretty(&atlas)
                 .map_err(|e| AtlasError::Json(e.to_string()))?;
             atomic_write_utf8(&data_path, &pretty)?;
